@@ -1,0 +1,134 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 0 0% 100%;
+  --foreground: 222.2 84% 4.9%;
+  --card: 0 0% 100%;
+  --card-foreground: 222.2 84% 4.9%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 222.2 84% 4.9%;
+  --primary: 271 91% 65%;
+  --primary-foreground: 210 40% 98%;
+  --secondary: 210 40% 96.1%;
+  --secondary-foreground: 222.2 47.4% 11.2%;
+  --muted: 210 40% 96.1%;
+  --muted-foreground: 215.4 16.3% 46.9%;
+  --accent: 210 40% 96.1%;
+  --accent-foreground: 222.2 47.4% 11.2%;
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 210 40% 98%;
+  --border: 214.3 31.8% 91.4%;
+  --input: 214.3 31.8% 91.4%;
+  --ring: 271 91% 65%;
+  --radius: 0.5rem;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-gradient-to-br from-purple-50/50 via-white to-pink-50/30 text-foreground min-h-screen;
+  }
+}
+
+@layer utilities {
+  .text-gradient {
+    @apply bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent;
+  }
+  
+  .btn-gradient {
+    @apply bg-gradient-to-r from-purple-600 to-pink-600 text-white hover:opacity-90 transition-opacity;
+  }
+
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* Auth form enhancements */
+.auth-input {
+  @apply w-full px-4 py-3 border border-gray-300 rounded-lg transition-all duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent;
+}
+
+.auth-input:focus {
+  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1);
+}
+
+/* Rich text editor styles */
+.ql-editor {
+  min-height: 150px;
+  font-size: 16px;
+}
+
+.ql-toolbar {
+  border-radius: 8px 8px 0 0 !important;
+  border-color: #e5e7eb !important;
+}
+
+.ql-container {
+  border-radius: 0 0 8px 8px !important;
+  border-color: #e5e7eb !important;
+}
+
+/* Question content styles */
+.question-content {
+  @apply max-w-none text-gray-800 leading-relaxed;
+}
+
+.question-content p {
+  @apply mb-4;
+}
+
+.question-content img {
+  @apply rounded-lg max-w-full h-auto my-4;
+}
+
+.question-content code {
+  @apply bg-gray-100 px-1 py-0.5 rounded text-sm font-mono;
+}
+
+.question-content pre {
+  @apply bg-gray-900 text-gray-100 p-4 rounded-lg overflow-x-auto my-4;
+}
+
+.question-content h1, .question-content h2, .question-content h3 {
+  @apply font-bold text-gray-900 mt-6 mb-3;
+}
+
+.question-content ul, .question-content ol {
+  @apply pl-6 mb-4;
+}
+
+.question-content li {
+  @apply mb-2;
+}
+
+.question-content a {
+  @apply text-purple-600 hover:underline;
+}
+
+/* Animations */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-slideUp {
+  animation: slideUp 0.3s ease-out;
+}

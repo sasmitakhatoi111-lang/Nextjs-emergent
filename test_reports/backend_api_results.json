@@ -1,0 +1,63 @@
+{
+  "timestamp": "2026-03-21T05:56:56.841911",
+  "total_tests": 11,
+  "passed_tests": 10,
+  "success_rate": "90.9%",
+  "results": [
+    {
+      "test": "Get Questions List",
+      "success": true,
+      "details": "Status: 200, Expected: 200"
+    },
+    {
+      "test": "Get Questions with Pagination",
+      "success": true,
+      "details": "Status: 200, Expected: 200"
+    },
+    {
+      "test": "Get Questions with Sorting",
+      "success": true,
+      "details": "Status: 200, Expected: 200"
+    },
+    {
+      "test": "Get Topics List",
+      "success": true,
+      "details": "Status: 200, Expected: 200"
+    },
+    {
+      "test": "Get Featured Topics",
+      "success": true,
+      "details": "Status: 200, Expected: 200"
+    },
+    {
+      "test": "User Signup",
+      "success": true,
+      "details": "Status: 201, Expected: 201"
+    },
+    {
+      "test": "User Login",
+      "success": true,
+      "details": "Status: 200, Expected: 200"
+    },
+    {
+      "test": "Create Question (Cookie Auth)",
+      "success": false,
+      "details": "Status: 401, Expected: 201, Response: {'error': 'Authentication required'}"
+    },
+    {
+      "test": "Create Question Without Auth",
+      "success": true,
+      "details": "Status: 401, Expected: 401"
+    },
+    {
+      "test": "Signup Missing Fields",
+      "success": true,
+      "details": "Status: 400, Expected: 400"
+    },
+    {
+      "test": "Login Missing Fields",
+      "success": true,
+      "details": "Status: 400, Expected: 400"
+    }
+  ]
+}
