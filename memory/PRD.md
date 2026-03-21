@@ -34,54 +34,75 @@ Rebuild the WeboAsk Q&A platform from React.js to Next.js 14 with App Router for
    - Leaderboard page
    - Ask question page
 
-3. **API Routes**
-   - `/api/auth/login` - User login
-   - `/api/auth/signup` - User registration
-   - `/api/auth/logout` - Session termination
-   - `/api/auth/me` - Current user info
-   - `/api/auth/session` - OAuth session exchange
-   - `/api/questions` - List/create questions
-   - `/api/questions/[slug]` - Question details
-   - `/api/answers` - Create answers
-   - `/api/answers/[answerId]/accept` - Accept answer
-   - `/api/topics` - List topics
-   - `/api/topics/[slug]` - Topic details
-
-4. **SEO Implementation**
+3. **SEO Implementation**
    - Server-rendered metadata (title, description, OG tags)
    - Canonical URLs on all pages
    - Dynamic sitemap.xml generation
    - robots.txt configuration
    - JSON-LD structured data for QAPage schema
 
-5. **UI Components**
-   - Header with search, navigation, user menu
-   - Footer with links
-   - Question cards with stats
-   - Topic cards with question counts
-   - Avatar, Badge, Button, Card, Dialog, Tabs, etc.
+### Phase 2 - P0 & P1 Features Complete ✅
+4. **Likes System**
+   - `/api/likes` - Toggle likes on questions/answers
+   - Reputation points (+10 for receiving upvotes)
+   - Like status tracking per user
+   - Real-time like counts
+
+5. **Comments System**
+   - `/api/comments` - Comments on questions and answers
+   - Inline comment display and submission
+   - Nested comments UI
+
+6. **Notifications System**
+   - `/api/notifications` - User notifications
+   - Mark as read (individual or all)
+   - Notification types: new_answer, upvote, answer_accepted, new_comment
+   - `/notifications` page with full notification list
+
+7. **User Settings**
+   - `/settings/notifications` - Email notification preferences
+   - `/settings/profile` - Profile editing (name, bio, avatar, employment, etc.)
+   - `/settings/privacy` - Privacy settings (profile visibility, show email)
+   - `/api/users/me` - Profile update API
+   - `/api/users/me/settings` - Settings update API
+
+8. **Topic Following**
+   - `/api/topics/[slug]/follow` - Follow/unfollow topics
+   - Follower count tracking
+
+9. **Saved Questions**
+   - `/api/saved` - Save/unsave questions
+   - `/saved` page - View all saved questions
+
+## API Routes Implemented
+- `/api/auth/login` - User login
+- `/api/auth/signup` - User registration
+- `/api/auth/logout` - Session termination
+- `/api/auth/me` - Current user info
+- `/api/auth/session` - OAuth session exchange
+- `/api/questions` - List/create questions
+- `/api/questions/[slug]` - Question details
+- `/api/answers` - Create answers
+- `/api/answers/[answerId]/accept` - Accept answer
+- `/api/topics` - List topics
+- `/api/topics/[slug]` - Topic details
+- `/api/topics/[slug]/follow` - Follow/unfollow topic
+- `/api/likes` - Toggle likes
+- `/api/comments` - List/create comments
+- `/api/notifications` - List/mark read notifications
+- `/api/users/me` - Get/update profile
+- `/api/users/me/settings` - Get/update settings
+- `/api/saved` - List/toggle saved questions
 
 ## Prioritized Backlog
 
-### P0 - Critical (Next Session)
-- [ ] Seed existing data migration from original database
-- [ ] Notifications system
-- [ ] Comments on answers
-- [ ] Like/upvote functionality
-
-### P1 - High Priority
-- [ ] User settings page
-- [ ] Profile editing
-- [ ] Topic following
-- [ ] Save/bookmark questions
-- [ ] Rich text editor for questions/answers
-
 ### P2 - Medium Priority
+- [ ] Rich text editor for questions/answers
 - [ ] Achievements system
-- [ ] Reputation history
+- [ ] Reputation history page
 - [ ] Admin dashboard
 - [ ] Content moderation
-- [ ] Email notifications (Resend integration ready)
+- [ ] Email notifications via Resend
 
 ### P3 - Nice to Have
 - [ ] Real-time updates (WebSocket)
@@ -106,8 +127,3 @@ NEXT_PUBLIC_APP_URL=https://weboask.com
 EMAIL_PROVIDER=resend
 RESEND_API_KEY=re_PzPtM8k8_5DYGCi2j4FB3sL7LnZMeUyJB
 ```
-
-## Test Coverage
-- Backend API: 91% (10/11 tests passed)
-- Frontend: 100% (all core functionality working)
-- See `/app/test_reports/iteration_1.json` for details
