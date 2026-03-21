@@ -293,6 +293,31 @@ Rebuild the WeboAsk Q&A platform from React.js to Next.js 14 with App Router for
     - Clean card layout with proper dark mode support
     - Mobile-responsive vote/accept column
 
+### Phase 11 - Upvote/Downvote Voting System ✅ (March 21, 2026)
+38. **Voting API Implementation**
+    - `/api/votes` - GET vote status, POST to cast/change votes
+    - Support for questions and answers (target_type: 'question' | 'answer')
+    - Vote types: 'up' (upvote) and 'down' (downvote)
+    - Toggle behavior: same vote type removes vote
+    - Switch behavior: upvote to downvote and vice versa
+    - Self-voting prevention (cannot vote on own content)
+    - Migration from like_count to upvote_count/downvote_count
+
+39. **Reputation System Integration**
+    - +10 reputation for receiving upvote
+    - -5 reputation for receiving downvote
+    - +15 reputation for switching from downvote to upvote
+    - -15 reputation for switching from upvote to downvote
+    - Reputation events tracked in reputation_events collection
+
+40. **Voting UI Components**
+    - `QuestionVoteButton` - Client component for question voting
+    - `FeedCard` - Updated with upvote/downvote buttons
+    - `QuestionPageClient` - Updated answer voting with up/down buttons
+    - Button states: green (upvoted), red (downvoted), gray (neutral)
+    - Real-time score updates after voting
+    - Score display showing net votes (upvotes - downvotes)
+
 ## API Routes Implemented
 - `/api/auth/login` - User login
 - `/api/auth/signup` - User registration
@@ -303,6 +328,7 @@ Rebuild the WeboAsk Q&A platform from React.js to Next.js 14 with App Router for
 - `/api/questions/[slug]` - Question details
 - `/api/answers` - Create answers
 - `/api/answers/[answerId]/accept` - Accept answer
+- `/api/votes` - Upvote/Downvote system (GET status, POST vote)
 - `/api/topics` - List topics
 - `/api/topics/[slug]` - Topic details
 - `/api/topics/[slug]/follow` - Follow/unfollow topic
@@ -331,7 +357,7 @@ Rebuild the WeboAsk Q&A platform from React.js to Next.js 14 with App Router for
 ## Prioritized Backlog
 
 ### P1 - Completed ✅
-All core features have been implemented including Follow Topics, Notifications, Personalized Feed, and Dark Mode.
+All core features have been implemented including Follow Topics, Notifications, Personalized Feed, Dark Mode, and Upvote/Downvote System.
 
 ### P5 - Future Enhancements
 - [ ] Full WebSocket implementation (replace polling)
