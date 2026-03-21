@@ -318,6 +318,46 @@ Rebuild the WeboAsk Q&A platform from React.js to Next.js 14 with App Router for
     - Real-time score updates after voting
     - Score display showing net votes (upvotes - downvotes)
 
+### Phase 12 - Edit/Delete Questions & Answers ✅ (March 21, 2026)
+41. **Edit Question API**
+    - `/api/questions/[slug]/edit` - PUT to update question
+    - Requires authentication (401 for unauthenticated)
+    - Only owner or admin can edit (403 for non-owner)
+    - Validates title minimum 10 characters
+    - Validates content minimum 30 characters
+    - Updates title, content, tags, and updated_at timestamp
+
+42. **Delete Question API**
+    - `/api/questions/[slug]/edit` - DELETE to soft delete
+    - Requires authentication (401 for unauthenticated)
+    - Only owner or admin can delete (403 for non-owner)
+    - Soft deletes question (is_deleted flag)
+    - Also soft deletes all answers to the question
+    - Records deleted_at timestamp and deleted_by user
+
+43. **Edit Answer API**
+    - `/api/answers/[answerId]/edit` - PUT to update answer
+    - Requires authentication (401 for unauthenticated)
+    - Only owner or admin can edit (403 for non-owner)
+    - Validates content minimum 30 characters
+    - Updates content and updated_at timestamp
+
+44. **Delete Answer API**
+    - `/api/answers/[answerId]/edit` - DELETE to soft delete
+    - Requires authentication (401 for unauthenticated)
+    - Only owner or admin can delete (403 for non-owner)
+    - Soft deletes answer (is_deleted flag)
+    - Decrements question answer_count
+    - Updates has_accepted_answer if deleted answer was accepted
+
+45. **Profile Edit/Delete UI**
+    - `ProfileContent` - Questions tab with edit/delete buttons
+    - `AnswersContent` - Answers tab with edit/delete buttons
+    - Edit/Delete buttons only visible to profile owner
+    - Edit dialogs with RichTextEditor and character validation
+    - Delete dialogs with confirmation warnings
+    - Real-time UI updates after edit/delete operations
+
 ## API Routes Implemented
 - `/api/auth/login` - User login
 - `/api/auth/signup` - User registration
@@ -329,6 +369,8 @@ Rebuild the WeboAsk Q&A platform from React.js to Next.js 14 with App Router for
 - `/api/answers` - Create answers
 - `/api/answers/[answerId]/accept` - Accept answer
 - `/api/votes` - Upvote/Downvote system (GET status, POST vote)
+- `/api/questions/[slug]/edit` - Edit/Delete question (PUT/DELETE)
+- `/api/answers/[answerId]/edit` - Edit/Delete answer (PUT/DELETE)
 - `/api/topics` - List topics
 - `/api/topics/[slug]` - Topic details
 - `/api/topics/[slug]/follow` - Follow/unfollow topic
