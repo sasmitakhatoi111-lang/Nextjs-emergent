@@ -7,6 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { RichTextEditor } from '@/components/editor/RichTextEditor';
+import { ShareButton } from '@/components/ShareButton';
+import { ReportButton } from '@/components/ReportButton';
 import { formatDate } from '@/lib/utils';
 import { CheckCircle, ThumbsUp, MessageSquare, Send, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -326,6 +328,7 @@ export function QuestionPageClient({
                       <MessageSquare className="h-4 w-4" />
                       Comments
                     </button>
+                    <ReportButton targetType="answer" targetId={answer.answer_id} />
                     <span className="text-sm text-gray-500">
                       answered {formatDate(answer.created_at)}
                     </span>

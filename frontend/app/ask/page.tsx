@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, Suspense, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { Button } from '@/components/ui/button';
@@ -8,7 +8,8 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { RichTextEditor } from '@/components/editor/RichTextEditor';
-import { HelpCircle, Tag, FolderOpen, X } from 'lucide-react';
+import { useDraft } from '@/hooks/useDraft';
+import { HelpCircle, Tag, FolderOpen, X, Save, Clock, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 interface Topic {
@@ -29,6 +30,57 @@ function AskQuestionForm() {
   const [tagInput, setTagInput] = useState('');
   const [topics, setTopics] = useState<Topic[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [loadingDraft, setLoadingDraft] = useState(false);
+
+  // Draft auto-save hook
+  const { 
+    draftId, 
+    isSaving, 
+    lastSaved, 
+    autoSave, 
+    deleteDraft, 
+    loadDraft,
+    clearDraft,
+    setDraftId 
+  } = useDraft({
+    type: 'question',
+    autoSaveDelay: 3000,
+    onSaved: () => {},
+    onError: (error) => console.error('Draft save error:', error)
+  });
+
+  // Load draft if specified in URL
+  useEffect(() => {
+    const draftIdParam = searchParams.get('draft');
+    if (draftIdParam && user) {
+      setLoadingDraft(true);
+      loadDraft(draftIdParam).then(draft => {
+        if (draft) {
+          setTitle(draft.title);
+          setContent(draft.content);
+          setTags(draft.tags || []);
+          if (draft.topic_id && topics.length > 0) {
+            const topic = topics.find(t => t.topic_id === draft.topic_id);
+            if (topic) setSelectedTopic(topic);
+          }
+          setDraftId(draftIdParam);
+        }
+        setLoadingDraft(false);
+      });
+    }
+  }, [searchParams, user, topics, loadDraft, setDraftId]);
+
+  // Auto-save when content changes
+  useEffect(() => {
+    if (user && (title || content)) {
+      autoSave({
+        title,
+        content,
+        topic_id: selectedTopic?.topic_id || null,
+        tags
+      });
+    }
+  }, [title, content, selectedTopic, tags, user, autoSave]);
 
   useEffect(() => {
     // Fetch topics
@@ -100,6 +152,13 @@ function AskQuestionForm() {
       }
 
       const data = await res.json();
+      
+      // Delete draft after successful submission
+      if (draftId) {
+        await deleteDraft();
+      }
+      clearDraft();
+      
       toast.success('Question posted successfully!');
       router.push(`/questions/${data.question.slug}`);
     } catch (error) {
@@ -122,8 +181,33 @@ function AskQuestionForm() {
   return (
     <div className="container mx-auto px-4 py-8" data-testid="ask-question-page">
       <div className="max-w-3xl mx-auto">
-        <h1 className="text-3xl font-bold mb-2">Ask a Question</h1>
+        <div className="flex items-center justify-between mb-2">
+          <h1 className="text-3xl font-bold">Ask a Question</h1>
+          {/* Draft Status */}
+          {(draftId || isSaving || lastSaved) && (
+            <div className="flex items-center gap-2 text-sm text-gray-500" data-testid="draft-status">
+              {isSaving ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <span>Saving...</span>
+                </>
+              ) : lastSaved ? (
+                <>
+                  <Save className="h-4 w-4 text-green-500" />
+                  <span>Draft saved</span>
+                </>
+              ) : null}
+            </div>
+          )}
+        </div>
         <p className="text-gray-600 mb-8">Get help from the community by asking a clear, detailed question.</p>
+
+        {loadingDraft && (
+          <div className="flex items-center justify-center py-8">
+            <Loader2 className="h-8 w-8 animate-spin text-purple-600" />
+            <span className="ml-2">Loading draft...</span>
+          </div>
+        )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
           {/* Title */}

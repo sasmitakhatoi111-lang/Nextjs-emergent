@@ -10,12 +10,12 @@ import {
   Eye, 
   ThumbsUp, 
   MessageSquare, 
-  Share2, 
   Bookmark,
   ChevronRight,
   Home
 } from 'lucide-react';
 import { QuestionPageClient } from './QuestionPageClient';
+import { ShareButton } from '@/components/ShareButton';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -321,10 +321,10 @@ export default async function QuestionPage({ params }: Props) {
                   </Link>
 
                   <div className="flex items-center gap-2">
-                    <Button variant="ghost" size="sm">
-                      <Share2 className="h-4 w-4 mr-1" />
-                      Share
-                    </Button>
+                    <ShareButton 
+                      title={question.title}
+                      description={stripHtml(question.content).slice(0, 200)}
+                    />
                     <Button variant="ghost" size="sm">
                       <Bookmark className="h-4 w-4 mr-1" />
                       Save
