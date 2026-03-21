@@ -1,20 +1,17 @@
 import { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import Link from 'next/link';
 import { getDb } from '@/lib/db';
-import { QuestionCard } from '@/components/questions/QuestionCard';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatDate } from '@/lib/utils';
+import { ProfileContent } from './ProfileContent';
+import { AnswersContent } from './AnswersContent';
 import { 
   MapPin, 
   Briefcase, 
   GraduationCap, 
   Globe, 
-  Calendar,
-  MessageSquare,
-  CheckCircle
+  Calendar
 } from 'lucide-react';
 
 interface Props {
@@ -64,7 +61,45 @@ async function getUserData(username: string) {
     accepted: await db.collection('answers').countDocuments({ user_id: user.user_id, is_accepted: true, is_deleted: { $ne: true } })
   };
 
-  return { user, questions, answers: answersWithQuestions, stats };
+  return {
+    user,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    questions: questions as any as Question[],
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    answers: answersWithQuestions as any as Answer[],
+    stats
+  };
+}
+
+interface Question {
+  question_id: string;
+  title: string;
+  slug: string;
+  content: string;
+  topic?: { name: string; slug: string };
+  tags?: string[];
+  view_count: number;
+  like_count: number;
+  answer_count: number;
+  created_at: string;
+  user?: {
+    username: string;
+    avatar_url?: string;
+    reputation: number;
+  };
+}
+
+interface Answer {
+  answer_id: string;
+  content: string;
+  like_count: number;
+  is_accepted: boolean;
+  created_at: string;
+  question?: {
+    title: string;
+    slug: string;
+    question_id: string;
+  };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -120,28 +155,30 @@ export default async function ProfilePage({ params }: Props) {
 
       <div className="container mx-auto px-4 py-8" data-testid="profile-page">
         {/* Profile Header */}
-        <div className="bg-white rounded-xl border p-6 mb-6">
+        <div className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-6 mb-6">
           <div className="flex flex-col md:flex-row gap-6">
             <Avatar className="h-24 w-24 md:h-32 md:w-32">
               <AvatarImage src={user.avatar_url} />
-              <AvatarFallback className="text-3xl">{user.username?.[0]?.toUpperCase()}</AvatarFallback>
+              <AvatarFallback className="text-3xl bg-gradient-to-br from-purple-500 to-pink-500 text-white">
+                {user.username?.[0]?.toUpperCase()}
+              </AvatarFallback>
             </Avatar>
 
             <div className="flex-1">
               <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
                 <div>
-                  <h1 className="text-2xl md:text-3xl font-bold">{user.full_name || user.username}</h1>
-                  <p className="text-gray-600">@{user.username}</p>
-                  {user.bio && <p className="mt-2 text-gray-700">{user.bio}</p>}
+                  <h1 className="text-2xl md:text-3xl font-bold dark:text-white">{user.full_name || user.username}</h1>
+                  <p className="text-gray-600 dark:text-gray-400">@{user.username}</p>
+                  {user.bio && <p className="mt-2 text-gray-700 dark:text-gray-300">{user.bio}</p>}
                 </div>
                 <div className="text-center md:text-right">
                   <div className="text-3xl font-bold text-gradient">{user.reputation}</div>
-                  <div className="text-sm text-gray-600">reputation</div>
+                  <div className="text-sm text-gray-600 dark:text-gray-400">reputation</div>
                 </div>
               </div>
 
               {/* Meta info */}
-              <div className="flex flex-wrap gap-4 mt-4 text-sm text-gray-600">
+              <div className="flex flex-wrap gap-4 mt-4 text-sm text-gray-600 dark:text-gray-400">
                 {user.current_city && (
                   <span className="flex items-center gap-1">
                     <MapPin className="h-4 w-4" />
@@ -161,7 +198,7 @@ export default async function ProfilePage({ params }: Props) {
                   </span>
                 )}
                 {user.website && (
-                  <a href={user.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-purple-600 hover:underline">
+                  <a href={user.website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-purple-600 dark:text-purple-400 hover:underline">
                     <Globe className="h-4 w-4" />
                     Website
                   </a>
@@ -175,23 +212,23 @@ export default async function ProfilePage({ params }: Props) {
               {/* Stats */}
               <div className="flex gap-6 mt-4">
                 <div className="text-center">
-                  <div className="text-xl font-bold">{stats.questions}</div>
-                  <div className="text-sm text-gray-600">questions</div>
+                  <div className="text-xl font-bold dark:text-white">{stats.questions}</div>
+                  <div className="text-sm text-gray-600 dark:text-gray-400">questions</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-xl font-bold">{stats.answers}</div>
-                  <div className="text-sm text-gray-600">answers</div>
+                  <div className="text-xl font-bold dark:text-white">{stats.answers}</div>
+                  <div className="text-sm text-gray-600 dark:text-gray-400">answers</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-xl font-bold text-green-600">{stats.accepted}</div>
-                  <div className="text-sm text-gray-600">accepted</div>
+                  <div className="text-xl font-bold text-green-600 dark:text-green-400">{stats.accepted}</div>
+                  <div className="text-sm text-gray-600 dark:text-gray-400">accepted</div>
                 </div>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Activity Tabs */}
+        {/* Activity Tabs with Edit/Delete functionality */}
         <Tabs defaultValue="questions">
           <TabsList>
             <TabsTrigger value="questions">Questions ({stats.questions})</TabsTrigger>
@@ -199,72 +236,17 @@ export default async function ProfilePage({ params }: Props) {
           </TabsList>
 
           <TabsContent value="questions" className="mt-6">
-            {questions.length > 0 ? (
-              <div className="space-y-4">
-                {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                {questions.map((question: any) => (
-                  <QuestionCard 
-                    key={question.question_id} 
-                    question={{
-                      ...question,
-                      user: {
-                        username: user.username,
-                        avatar_url: user.avatar_url,
-                        reputation: user.reputation
-                      }
-                    }} 
-                  />
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-12 bg-white rounded-xl border">
-                <MessageSquare className="h-12 w-12 mx-auto text-gray-400 mb-4" />
-                <p className="text-gray-600">No questions yet</p>
-              </div>
-            )}
+            <ProfileContent
+              profileUserId={user.user_id}
+              questions={questions}
+            />
           </TabsContent>
 
           <TabsContent value="answers" className="mt-6">
-            {answers.length > 0 ? (
-              <div className="space-y-4">
-                {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                {answers.map((answer: any) => (
-                  <div key={answer.answer_id} className="bg-white rounded-xl border p-4">
-                    <div className="flex items-start gap-3">
-                      {answer.is_accepted && (
-                        <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
-                      )}
-                      <div className="flex-1">
-                        {answer.question && (
-                          <Link 
-                            href={`/q/${answer.question.slug}`}
-                            className="font-medium hover:text-purple-600 line-clamp-1"
-                          >
-                            {answer.question.title}
-                          </Link>
-                        )}
-                        <div 
-                          className="text-sm text-gray-600 mt-2 line-clamp-2"
-                          dangerouslySetInnerHTML={{ __html: answer.content }}
-                        />
-                        <div className="flex items-center gap-4 mt-2 text-sm text-gray-500">
-                          <span>{answer.like_count} likes</span>
-                          <span>{formatDate(answer.created_at)}</span>
-                          {answer.is_accepted && (
-                            <Badge variant="green">Accepted</Badge>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-12 bg-white rounded-xl border">
-                <CheckCircle className="h-12 w-12 mx-auto text-gray-400 mb-4" />
-                <p className="text-gray-600">No answers yet</p>
-              </div>
-            )}
+            <AnswersContent
+              profileUserId={user.user_id}
+              answers={answers}
+            />
           </TabsContent>
         </Tabs>
       </div>
