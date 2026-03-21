@@ -134,6 +134,53 @@ Rebuild the WeboAsk Q&A platform from React.js to Next.js 14 with App Router for
     - Digital Marketing, AI Tools, General Discussion, Personal Development
     - First 6 topics marked as Featured
 
+### Phase 5 - Missing Features Complete ✅ (March 21, 2026)
+18. **Password Reset Flow**
+    - `/forgot-password` - Request password reset page
+    - `/reset-password` - Reset password with token page
+    - `/api/auth/forgot-password` - Generate reset token and email
+    - `/api/auth/reset-password` - Validate token and update password
+    - Secure token hashing (SHA256) with 1-hour expiry
+
+19. **Email Verification System**
+    - `/verify-email` - Verify email with token page
+    - `/api/auth/send-verification` - Send verification email
+    - `/api/auth/verify-email` - Validate token and mark verified
+    - Secure token hashing (SHA256) with 24-hour expiry
+    - Awards "Verified" achievement badge on completion
+
+20. **Legal Pages**
+    - `/privacy` - Privacy Policy
+    - `/terms` - Terms of Service
+    - `/cookie-policy` - Cookie Policy
+    - `/community-guidelines` - Community Guidelines
+    - SEO metadata on all pages
+
+21. **About & Contact Pages**
+    - `/about` - Company info with stats, mission, values, features
+    - `/contact` - Contact form with email options
+    - Form validation and success feedback
+
+22. **Reports & Content Moderation**
+    - `/api/reports` - Create reports, list (admin)
+    - `/api/reports/[reportId]` - Update report status (admin)
+    - `ReportButton` component for questions, answers, comments
+    - `/admin/moderation` - Moderation queue with actions (warn, delete, dismiss)
+    - Report reasons: spam, harassment, hate speech, misinformation, inappropriate, copyright, other
+
+23. **Analytics Dashboard**
+    - `/api/admin/analytics` - Aggregate analytics data
+    - `/admin/analytics` - Visual dashboard with charts
+    - Activity overview (questions, answers, new users per day)
+    - Top topics by questions
+    - Top contributors by reputation
+    - Time range selector (7d, 30d, 90d)
+
+24. **Onboarding & Avatar Components**
+    - `OnboardingModal` - Multi-step new user onboarding
+    - `AvatarCropModal` - Image crop with zoom/rotate for avatars
+    - Progress indicators and topic selection
+
 ## API Routes Implemented
 - `/api/auth/login` - User login
 - `/api/auth/signup` - User registration
@@ -159,16 +206,28 @@ Rebuild the WeboAsk Q&A platform from React.js to Next.js 14 with App Router for
 - `/api/achievements` - Achievements list and checking
 - `/api/cloudinary/signature` - Cloudinary signed upload
 - `/api/users/search` - User search for @mentions
+- `/api/auth/forgot-password` - Password reset request
+- `/api/auth/reset-password` - Password reset completion
+- `/api/auth/send-verification` - Send email verification
+- `/api/auth/verify-email` - Verify email token
+- `/api/reports` - Reports CRUD
+- `/api/reports/[reportId]` - Report management
+- `/api/admin/analytics` - Analytics data
 
 ## Prioritized Backlog
 
-### P4 - Future/Nice to Have
-- [ ] Question drafts
-- [ ] Share functionality
+### P4 - Enhancements (Next Session)
+- [ ] Question drafts (auto-save)
+- [ ] Share functionality (social sharing)
 - [ ] Advanced search with filters
-- [ ] User blocking
-- [ ] Content reporting/flagging
-- [ ] Full WebSocket implementation (currently using polling)
+- [ ] Full WebSocket implementation (replace polling)
+
+### P5 - Future/Nice to Have
+- [ ] Content export
+- [ ] Dark mode
+- [ ] Mobile app (React Native)
+- [ ] API rate limiting
+- [ ] Advanced spam detection
 
 ## Tech Stack
 - **Framework**: Next.js 14.2.35 (App Router)
