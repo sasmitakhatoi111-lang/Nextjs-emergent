@@ -5,8 +5,8 @@
   "devFiles": [],
   "ampDevFiles": [],
   "lowPriorityFiles": [
-    "static/exvJ4BI7W4xOyxlzJMqIh/_buildManifest.js",
-    "static/exvJ4BI7W4xOyxlzJMqIh/_ssgManifest.js"
+    "static/5LmQmcTdOf92kDT1_dM7Z/_buildManifest.js",
+    "static/5LmQmcTdOf92kDT1_dM7Z/_ssgManifest.js"
   ],
   "rootMainFiles": [
     "static/chunks/webpack-1b400f1de436fe28.js",
@@ -18,13 +18,13 @@
     "/_app": [
       "static/chunks/webpack-1b400f1de436fe28.js",
       "static/chunks/framework-f66176bb897dc684.js",
-      "static/chunks/main-e0dc52cef13192c1.js",
+      "static/chunks/main-c338c1f5cd735df3.js",
       "static/chunks/pages/_app-72b849fbd24ac258.js"
     ],
     "/_error": [
       "static/chunks/webpack-1b400f1de436fe28.js",
       "static/chunks/framework-f66176bb897dc684.js",
-      "static/chunks/main-e0dc52cef13192c1.js",
+      "static/chunks/main-c338c1f5cd735df3.js",
       "static/chunks/pages/_error-7ba65e1336b92748.js"
     ]
   },

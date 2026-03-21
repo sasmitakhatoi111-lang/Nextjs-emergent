@@ -6,8 +6,9 @@ import { useAuth } from '@/components/providers/AuthProvider';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
+import { RichTextEditor } from '@/components/editor/RichTextEditor';
 import { formatDate } from '@/lib/utils';
-import { CheckCircle, ThumbsUp, MessageSquare, Bookmark, Send, Loader2 } from 'lucide-react';
+import { CheckCircle, ThumbsUp, MessageSquare, Send, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 interface Answer {
@@ -87,7 +88,9 @@ export function QuestionPageClient({
       return;
     }
 
-    if (newAnswer.trim().length < 30) {
+    // Strip HTML tags for character count validation
+    const plainText = newAnswer.replace(/<[^>]*>/g, '');
+    if (plainText.length < 30) {
       toast.error('Answer must be at least 30 characters');
       return;
     }
@@ -381,20 +384,21 @@ export function QuestionPageClient({
         
         {user ? (
           <form onSubmit={handleSubmitAnswer}>
-            <textarea
-              value={newAnswer}
-              onChange={(e) => setNewAnswer(e.target.value)}
-              placeholder="Write your answer here... (minimum 30 characters)"
-              className="w-full p-4 border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-purple-500 min-h-[200px]"
-              data-testid="answer-textarea"
-            />
+            <div data-testid="answer-textarea">
+              <RichTextEditor
+                content={newAnswer}
+                onChange={setNewAnswer}
+                placeholder="Write your answer here... (minimum 30 characters)"
+                minHeight="200px"
+              />
+            </div>
             <div className="flex items-center justify-between mt-4">
               <p className="text-sm text-gray-500">
-                {newAnswer.length} characters (minimum 30)
+                {newAnswer.replace(/<[^>]*>/g, '').length} characters (minimum 30)
               </p>
               <Button 
                 type="submit" 
-                disabled={isSubmitting || newAnswer.trim().length < 30}
+                disabled={isSubmitting || newAnswer.replace(/<[^>]*>/g, '').length < 30}
                 data-testid="submit-answer-btn"
               >
                 {isSubmitting ? (

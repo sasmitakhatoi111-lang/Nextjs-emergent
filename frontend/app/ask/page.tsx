@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { RichTextEditor } from '@/components/editor/RichTextEditor';
 import { HelpCircle, Tag, FolderOpen, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -71,7 +72,9 @@ function AskQuestionForm() {
       return;
     }
 
-    if (content.length < 30) {
+    // Strip HTML tags for character count
+    const plainTextContent = content.replace(/<[^>]*>/g, '');
+    if (plainTextContent.length < 30) {
       toast.error('Content must be at least 30 characters');
       return;
     }
@@ -84,7 +87,7 @@ function AskQuestionForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           title,
-          content: `<p>${content}</p>`,
+          content,
           topic_id: selectedTopic?.topic_id,
           tags
         }),
@@ -151,15 +154,16 @@ function AskQuestionForm() {
               <CardTitle className="text-lg">Details</CardTitle>
             </CardHeader>
             <CardContent>
-              <textarea
-                value={content}
-                onChange={(e) => setContent(e.target.value)}
-                placeholder="Describe your problem in detail. Include what you've tried, error messages, or code snippets if relevant."
-                className="w-full p-4 border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-purple-500 min-h-[200px]"
-                data-testid="question-content-input"
-              />
+              <div data-testid="question-content-input">
+                <RichTextEditor
+                  content={content}
+                  onChange={setContent}
+                  placeholder="Describe your problem in detail. Include what you've tried, error messages, or code snippets if relevant."
+                  minHeight="200px"
+                />
+              </div>
               <p className="text-sm text-gray-500 mt-2">
-                {content.length} characters (minimum 30)
+                {content.replace(/<[^>]*>/g, '').length} characters (minimum 30)
               </p>
             </CardContent>
           </Card>
@@ -245,7 +249,7 @@ function AskQuestionForm() {
             <Button 
               type="submit" 
               size="lg"
-              disabled={isSubmitting || title.length < 15 || content.length < 30}
+              disabled={isSubmitting || title.length < 15 || content.replace(/<[^>]*>/g, '').length < 30}
               data-testid="submit-question-btn"
             >
               {isSubmitting ? 'Posting...' : 'Post Question'}

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
+import { sendAnswerAcceptedEmail } from '@/lib/email';
 import { v4 as uuidv4 } from 'uuid';
 
 // POST /api/answers/[answerId]/accept - Accept answer
@@ -94,6 +95,20 @@ export async function POST(
         is_read: false,
         created_at: now
       });
+
+      // Send email notification
+      const answerAuthor = await db.collection('users').findOne(
+        { user_id: answer.user_id },
+        { projection: { email: 1, username: 1, settings: 1 } }
+      );
+      if (answerAuthor?.settings?.email_notifications) {
+        sendAnswerAcceptedEmail(
+          answerAuthor.email,
+          answerAuthor.username,
+          question.title,
+          question.slug
+        ).catch(console.error);
+      }
     }
 
     return NextResponse.json({ success: true });

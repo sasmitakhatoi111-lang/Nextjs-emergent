@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
 import { getCurrentUser } from '@/lib/auth';
+import { sendNewAnswerEmail } from '@/lib/email';
 import { v4 as uuidv4 } from 'uuid';
 
 // GET /api/answers - Get answers for a question
@@ -103,6 +104,21 @@ export async function POST(request: NextRequest) {
         is_read: false,
         created_at: now
       });
+
+      // Send email notification
+      const questionOwner = await db.collection('users').findOne(
+        { user_id: question.user_id },
+        { projection: { email: 1, username: 1, settings: 1 } }
+      );
+      if (questionOwner?.settings?.email_notifications && questionOwner?.settings?.new_answers) {
+        sendNewAnswerEmail(
+          questionOwner.email,
+          questionOwner.username,
+          question.title,
+          question.slug,
+          user.username
+        ).catch(console.error);
+      }
     }
 
     return NextResponse.json({ answer }, { status: 201 });
