@@ -61,7 +61,7 @@ export default async function HomePage() {
               </Button>
             </Link>
             <Link href="/topics">
-              <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10 text-lg px-8" data-testid="explore-topics-btn">
+              <Button size="lg" className="bg-transparent border-2 border-white text-white hover:bg-white/20 text-lg px-8" data-testid="explore-topics-btn">
                 Explore Topics
               </Button>
             </Link>

@@ -221,6 +221,23 @@ Rebuild the WeboAsk Q&A platform from React.js to Next.js 14 with App Router for
       - Search page, Leaderboard, Homepage sidebar
       - Question page breadcrumbs and related questions
 
+### Phase 8 - Breadcrumb & Feed System ✅ (March 21, 2026)
+29. **BreadcrumbList Schema for SEO**
+    - JSON-LD BreadcrumbList schema on `/q/[slug]` question pages
+    - JSON-LD BreadcrumbList schema on `/t/[slug]` topic pages
+    - Visual breadcrumb: Home > Topic > Question (desktop), Home > Topic (mobile)
+    - Proper position numbering and itemListElement structure
+    - SSR for search engine crawling
+
+30. **Homepage Feed Expansion**
+    - `/api/feed` - Feed API with 4 feed types
+    - Feed tabs: For You, Following, Explore, Trending
+    - FeedCard component with author info, content preview, stats
+    - Infinite scroll pagination with IntersectionObserver
+    - Engagement-based trending algorithm (likes + answers*2 + views*0.1 + recency)
+    - Personalized feed based on followed topics
+    - Empty states with appropriate CTAs
+
 ## API Routes Implemented
 - `/api/auth/login` - User login
 - `/api/auth/signup` - User registration
@@ -259,7 +276,8 @@ Rebuild the WeboAsk Q&A platform from React.js to Next.js 14 with App Router for
 ## Prioritized Backlog
 
 ### P1 - Next Tasks
-- [ ] Feed System / Homepage expansion (User requested to do last)
+- [ ] Follow topics UI - Allow users to follow/unfollow from topic pages
+- [ ] Notifications for new activity on followed topics
 
 ### P5 - Future Enhancements
 - [ ] Full WebSocket implementation (replace polling)
