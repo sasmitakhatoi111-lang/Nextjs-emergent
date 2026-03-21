@@ -13,6 +13,7 @@ import {
   MessageSquare,
   FolderOpen,
   Flag,
+  BarChart3,
   Settings,
   Loader2,
   TrendingUp,
@@ -81,8 +82,9 @@ export default function AdminDashboard() {
   const navItems = [
     { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
     { href: '/admin/users', label: 'Users', icon: Users },
-    { href: '/admin/questions', label: 'Questions', icon: MessageSquare },
     { href: '/admin/topics', label: 'Topics', icon: FolderOpen },
+    { href: '/admin/moderation', label: 'Moderation', icon: Flag },
+    { href: '/admin/analytics', label: 'Analytics', icon: BarChart3 },
   ];
 
   return (

@@ -40,7 +40,7 @@ export function Footer() {
             <ul className="space-y-2 text-sm text-gray-600">
               <li><Link href="/privacy" className="hover:text-purple-600 transition-colors">Privacy Policy</Link></li>
               <li><Link href="/terms" className="hover:text-purple-600 transition-colors">Terms of Service</Link></li>
-              <li><Link href="/cookies" className="hover:text-purple-600 transition-colors">Cookie Policy</Link></li>
+              <li><Link href="/cookie-policy" className="hover:text-purple-600 transition-colors">Cookie Policy</Link></li>
             </ul>
           </div>
         </div>
