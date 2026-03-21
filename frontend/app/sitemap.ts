@@ -50,21 +50,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       },
       // Question pages
       ...questions.map((q) => ({
-        url: `${baseUrl}/questions/${q.slug}`,
+        url: `${baseUrl}/q/${q.slug}`,
         lastModified: q.updated_at ? new Date(q.updated_at) : new Date(),
         changeFrequency: 'weekly' as const,
         priority: 0.9,
       })),
       // Topic pages
       ...topics.map((t) => ({
-        url: `${baseUrl}/topics/${t.slug}`,
+        url: `${baseUrl}/t/${t.slug}`,
         lastModified: new Date(),
         changeFrequency: 'daily' as const,
         priority: 0.8,
       })),
       // User profile pages
       ...users.map((u) => ({
-        url: `${baseUrl}/profile/${u.username}`,
+        url: `${baseUrl}/u/${u.username}`,
         lastModified: new Date(),
         changeFrequency: 'weekly' as const,
         priority: 0.6,

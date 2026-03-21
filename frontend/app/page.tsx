@@ -165,7 +165,7 @@ export default async function HomePage() {
                   {topics.slice(0, 5).map((topic) => (
                     <Link
                       key={topic.topic_id}
-                      href={`/topics/${topic.slug}`}
+                      href={`/t/${topic.slug}`}
                       className="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors"
                     >
                       <div className="flex items-center gap-3">

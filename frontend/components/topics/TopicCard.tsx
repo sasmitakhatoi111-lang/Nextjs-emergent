@@ -23,7 +23,7 @@ interface TopicCardProps {
 export function TopicCard({ topic }: TopicCardProps) {
   return (
     <Link
-      href={`/topics/${topic.slug}`}
+      href={`/t/${topic.slug}`}
       className="block"
       data-testid={`topic-card-${topic.topic_id}`}
     >

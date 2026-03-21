@@ -291,7 +291,7 @@ export default function AdminTopicsPage() {
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <Link href={`/topics/${topic.slug}`} className="font-medium hover:text-purple-600">
+                      <Link href={`/t/${topic.slug}`} className="font-medium hover:text-purple-600">
                         {topic.name}
                       </Link>
                       {topic.is_featured && <Badge variant="purple">Featured</Badge>}

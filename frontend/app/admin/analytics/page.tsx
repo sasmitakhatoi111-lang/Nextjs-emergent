@@ -264,7 +264,7 @@ export default function AnalyticsDashboardPage() {
                     <div key={topic.topic_id} className="flex items-center justify-between">
                       <div className="flex items-center gap-3">
                         <span className="text-sm font-medium text-gray-500 w-6">#{i + 1}</span>
-                        <Link href={`/topics/${topic.slug}`} className="font-medium hover:text-purple-600">
+                        <Link href={`/t/${topic.slug}`} className="font-medium hover:text-purple-600">
                           {topic.name}
                         </Link>
                       </div>
@@ -295,7 +295,7 @@ export default function AnalyticsDashboardPage() {
                           <AvatarImage src={user.avatar_url} />
                           <AvatarFallback>{user.username[0]?.toUpperCase()}</AvatarFallback>
                         </Avatar>
-                        <Link href={`/profile/${user.username}`} className="font-medium hover:text-purple-600">
+                        <Link href={`/u/${user.username}`} className="font-medium hover:text-purple-600">
                           @{user.username}
                         </Link>
                       </div>

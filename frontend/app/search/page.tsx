@@ -303,7 +303,7 @@ function AdvancedSearchContent() {
               </h2>
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {results.users.map((user) => (
-                  <Link key={user.user_id} href={`/profile/${user.username}`}>
+                  <Link key={user.user_id} href={`/u/${user.username}`}>
                     <Card className="hover:shadow-md transition-shadow">
                       <CardContent className="p-4">
                         <div className="flex items-center gap-3">
@@ -358,7 +358,7 @@ function AdvancedSearchContent() {
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <Link href={`/questions/${question.slug}`}>
+                          <Link href={`/q/${question.slug}`}>
                             <h3 className="font-semibold text-lg hover:text-purple-600 line-clamp-2">
                               {question.title}
                             </h3>
@@ -368,7 +368,7 @@ function AdvancedSearchContent() {
                           </p>
                           <div className="flex items-center gap-4 mt-3 text-sm text-gray-500">
                             {question.author && (
-                              <Link href={`/profile/${question.author.username}`} className="flex items-center gap-1 hover:text-purple-600">
+                              <Link href={`/u/${question.author.username}`} className="flex items-center gap-1 hover:text-purple-600">
                                 <Avatar className="h-5 w-5">
                                   <AvatarImage src={question.author.avatar_url} />
                                   <AvatarFallback>{question.author.username[0]?.toUpperCase()}</AvatarFallback>

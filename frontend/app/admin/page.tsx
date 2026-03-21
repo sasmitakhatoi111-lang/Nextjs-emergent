@@ -216,7 +216,7 @@ export default function AdminDashboard() {
                   {recentQuestions.slice(0, 5).map((q) => (
                     <Link 
                       key={q.question_id}
-                      href={`/questions/${q.slug}`}
+                      href={`/q/${q.slug}`}
                       className="block hover:bg-gray-50 p-2 rounded -mx-2"
                     >
                       <p className="font-medium text-sm line-clamp-1">{q.title}</p>

@@ -80,7 +80,7 @@ export function RichTextEditor({
             'a',
             {
               class: 'mention bg-purple-100 text-purple-700 px-1 py-0.5 rounded font-medium no-underline hover:bg-purple-200',
-              href: `/profile/${node.attrs.label}`,
+              href: `/u/${node.attrs.label}`,
               'data-mention': node.attrs.id,
             },
             `@${node.attrs.label}`,

@@ -61,7 +61,7 @@ export function QuestionCard({ question }: QuestionCardProps) {
               <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
             )}
             <Link 
-              href={`/questions/${question.slug}`}
+              href={`/q/${question.slug}`}
               className="text-lg font-semibold hover:text-purple-600 transition-colors line-clamp-2"
               data-testid={`question-title-${question.question_id}`}
             >
@@ -74,7 +74,7 @@ export function QuestionCard({ question }: QuestionCardProps) {
           {/* Tags & Topic */}
           <div className="flex flex-wrap gap-2 mb-3">
             {question.topic && (
-              <Link href={`/topics/${question.topic.slug}`}>
+              <Link href={`/t/${question.topic.slug}`}>
                 <Badge variant="purple" className="cursor-pointer hover:opacity-80">
                   {question.topic.name}
                 </Badge>
@@ -108,7 +108,7 @@ export function QuestionCard({ question }: QuestionCardProps) {
             {/* Author */}
             {question.user && (
               <Link 
-                href={`/profile/${question.user.username}`}
+                href={`/u/${question.user.username}`}
                 className="flex items-center gap-2 text-sm text-gray-600 hover:text-purple-600 transition-colors"
               >
                 <Avatar className="h-6 w-6">

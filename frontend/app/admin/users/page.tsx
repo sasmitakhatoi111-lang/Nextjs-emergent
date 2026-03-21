@@ -167,7 +167,7 @@ export default function AdminUsersPage() {
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
-                      <Link href={`/profile/${u.username}`} className="font-medium hover:text-purple-600">
+                      <Link href={`/u/${u.username}`} className="font-medium hover:text-purple-600">
                         {u.username}
                       </Link>
                       {u.is_admin && <Badge variant="purple">Admin</Badge>}

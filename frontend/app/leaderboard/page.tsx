@@ -53,7 +53,7 @@ export default async function LeaderboardPage() {
             {users.map((user, index) => (
               <Link
                 key={user.user_id}
-                href={`/profile/${user.username}`}
+                href={`/u/${user.username}`}
                 className={`flex items-center gap-4 p-4 hover:bg-gray-50 transition-colors ${
                   index !== users.length - 1 ? 'border-b' : ''
                 } ${index < 3 ? 'bg-gradient-to-r from-yellow-50/50 to-transparent' : ''}`}
