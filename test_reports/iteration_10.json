@@ -1,0 +1,108 @@
+{
+  "summary": "Tested Accept Answer feature including API endpoints, UI functionality, permissions, sorting, and JSON-LD schema. All 9 backend tests passed. All frontend UI features working correctly.",
+
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+
+  "passed_tests": [
+    "Accept Answer API: POST /api/answers/{answerId}/accept returns 401 for unauthenticated users",
+    "Accept Answer API: POST /api/answers/{answerId}/accept returns 404 for non-existent answer",
+    "Accept Answer API: Question page loads correctly with answers",
+    "Accept Answer API: Toggle accept off (unaccept) works correctly",
+    "Accept Answer API: Toggle accept on works correctly",
+    "Accept Answer API: Question owner can accept/unaccept answers",
+    "Accept Answer API: Response has correct structure (success, is_accepted, message)",
+    "Accept Answer API: Answers are returned sorted correctly",
+    "Accept Answer API: Can retrieve question with answers",
+    "UI: Login works correctly",
+    "UI: Accept buttons visible for question owner (2 buttons found)",
+    "UI: Accept buttons NOT visible for guest users",
+    "UI: Toggle accept/unaccept functionality works",
+    "UI: 'Accepted Answer' badge displays correctly",
+    "UI: Accepted answer always appears first in list",
+    "UI: Only one answer can be accepted at a time",
+    "UI: Changing accepted answer unaccepts previous one",
+    "UI: Sort buttons (Top, Newest, Oldest) are present and clickable",
+    "UI: Accepted answer stays first even with different sort options",
+    "UI: Vote buttons work correctly",
+    "UI: Vote count updates on click",
+    "UI: Toast notifications work correctly",
+    "JSON-LD: QAPage schema includes acceptedAnswer",
+    "JSON-LD: BreadcrumbList schema present"
+  ],
+
+  "test_report_links": [
+    "/app/backend/tests/test_accept_answer.py",
+    "/app/test_reports/pytest/accept_answer_results.xml"
+  ],
+
+  "action_items": [],
+
+  "critical_code_review_comments": [
+    "Accept Answer API properly validates authentication (401 for unauthenticated)",
+    "Accept Answer API properly validates answer existence (404 for non-existent)",
+    "Accept Answer API properly validates permissions (403 for non-question-owner)",
+    "Toggle functionality works correctly - same endpoint accepts/unaccepts",
+    "Only one answer can be accepted per question - changing accepted answer unaccepts previous",
+    "Reputation awards implemented (+15 to answerer, +2 to question author) with duplicate prevention",
+    "JSON-LD schema correctly includes acceptedAnswer for SEO",
+    "UI properly shows/hides accept buttons based on user permissions",
+    "Sorting correctly keeps accepted answer first regardless of sort option"
+  ],
+
+  "updated_files": [
+    "/app/backend/tests/test_accept_answer.py"
+  ],
+
+  "success_rate": {
+    "backend": "100% (9/9 tests passed)",
+    "frontend": "100% (all UI features working)"
+  },
+
+  "test_credentials": {
+    "admin": {
+      "email": "admin@weboask.com",
+      "password": "Santosh@7751"
+    }
+  },
+
+  "seed_data_creation": "None - used existing test data (question q_087df7ea78e6 with 2 answers)",
+
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+
+  "context_for_next_testing_agent": "Accept Answer feature fully implemented and working. Test question at /q/test-p3-testing-question-creation-with-topic-selection-via-api has 2 answers. Admin user owns this question and can accept/unaccept answers. Currently the second answer (a_74dbe0e3737b - 'comprehensive test answer') is accepted. Accept buttons only visible to question owner. JSON-LD schema includes acceptedAnswer. Sorting keeps accepted answer first.",
+
+  "features_verified": {
+    "accept_answer_api": {
+      "endpoint": "POST /api/answers/{answerId}/accept",
+      "functionality": [
+        "Returns 401 for unauthenticated users",
+        "Returns 404 for non-existent answer",
+        "Returns 403 for non-question-owner",
+        "Toggles accept status (accept/unaccept)",
+        "Only one answer can be accepted per question",
+        "Awards reputation (+15 to answerer, +2 to question author) on first accept"
+      ]
+    },
+    "ui_components": {
+      "accept_button": "Shows for question owner only, toggles accept status",
+      "accepted_answer_badge": "Green badge with checkmark, displays on accepted answer",
+      "top_voted_badge": "Amber badge, displays on highest voted non-accepted answer (when applicable)",
+      "sort_buttons": "Top/Newest/Oldest - accepted answer always stays first",
+      "vote_buttons": "Upvote/downvote with count display"
+    },
+    "json_ld_schema": {
+      "QAPage": "Includes acceptedAnswer with answer text, author, date, upvoteCount",
+      "BreadcrumbList": "Proper navigation breadcrumbs"
+    }
+  }
+}

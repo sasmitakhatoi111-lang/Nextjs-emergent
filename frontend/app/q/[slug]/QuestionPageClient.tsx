@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { Button } from '@/components/ui/button';
@@ -10,7 +10,15 @@ import { RichTextEditor } from '@/components/editor/RichTextEditor';
 import { ShareButton } from '@/components/ShareButton';
 import { ReportButton } from '@/components/ReportButton';
 import { formatDate } from '@/lib/utils';
-import { CheckCircle, ThumbsUp, MessageSquare, Send, Loader2 } from 'lucide-react';
+import { 
+  CheckCircle, 
+  ThumbsUp, 
+  MessageSquare, 
+  Send, 
+  Loader2, 
+  Trophy,
+  Check
+} from 'lucide-react';
 import toast from 'react-hot-toast';
 
 interface Answer {
@@ -38,6 +46,8 @@ interface Comment {
   } | null;
 }
 
+type SortOption = 'top' | 'newest' | 'oldest';
+
 interface Props {
   questionId: string;
   questionUserId?: string;
@@ -53,12 +63,57 @@ export function QuestionPageClient({
   const [answers, setAnswers] = useState(initialAnswers);
   const [newAnswer, setNewAnswer] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isAccepting, setIsAccepting] = useState<string | null>(null);
+  const [sortBy, setSortBy] = useState<SortOption>('top');
   const [answerComments, setAnswerComments] = useState<Record<string, Comment[]>>({});
   const [showComments, setShowComments] = useState<Record<string, boolean>>({});
   const [newComment, setNewComment] = useState<Record<string, string>>({});
   const [answerLikes, setAnswerLikes] = useState<Record<string, boolean>>({});
 
   const isQuestionOwner = user?.user_id === questionUserId;
+
+  // Sort answers: Accepted first, then by selected criteria
+  const sortedAnswers = useMemo(() => {
+    const sorted = [...answers].sort((a, b) => {
+      // Accepted answer always first
+      if (a.is_accepted && !b.is_accepted) return -1;
+      if (!a.is_accepted && b.is_accepted) return 1;
+
+      // Then sort by selected option
+      switch (sortBy) {
+        case 'top':
+          // Sort by likes, then by recency as tiebreaker
+          if (b.like_count !== a.like_count) {
+            return b.like_count - a.like_count;
+          }
+          return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+        case 'newest':
+          return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+        case 'oldest':
+          return new Date(a.created_at).getTime() - new Date(b.created_at).getTime();
+        default:
+          return 0;
+      }
+    });
+    return sorted;
+  }, [answers, sortBy]);
+
+  // Determine top voted answer (exclude accepted)
+  const topVotedAnswerId = useMemo(() => {
+    const nonAccepted = answers.filter(a => !a.is_accepted);
+    if (nonAccepted.length === 0) return null;
+    
+    const sorted = nonAccepted.sort((a, b) => {
+      if (b.like_count !== a.like_count) return b.like_count - a.like_count;
+      return new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
+    });
+    
+    // Only show "Top Voted" badge if there's more than 1 non-accepted answer and it has likes
+    if (sorted.length > 1 && sorted[0].like_count > 0) {
+      return sorted[0].answer_id;
+    }
+    return null;
+  }, [answers]);
 
   // Fetch initial like status for answers
   useEffect(() => {
@@ -90,7 +145,6 @@ export function QuestionPageClient({
       return;
     }
 
-    // Strip HTML tags for character count validation
     const plainText = newAnswer.replace(/<[^>]*>/g, '');
     if (plainText.length < 30) {
       toast.error('Answer must be at least 30 characters');
@@ -136,6 +190,7 @@ export function QuestionPageClient({
   const handleAcceptAnswer = async (answerId: string) => {
     if (!isQuestionOwner) return;
 
+    setIsAccepting(answerId);
     try {
       const res = await fetch(`/api/answers/${answerId}/accept`, {
         method: 'POST',
@@ -147,19 +202,25 @@ export function QuestionPageClient({
         throw new Error(data.error || 'Failed to accept answer');
       }
 
+      const data = await res.json();
+      
+      // Update local state - only one answer can be accepted
       setAnswers(answers.map(a => ({
         ...a,
-        is_accepted: a.answer_id === answerId
+        is_accepted: a.answer_id === answerId ? data.is_accepted : false
       })));
-      toast.success('Answer accepted!');
+      
+      toast.success(data.message || (data.is_accepted ? 'Answer accepted!' : 'Answer unaccepted'));
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to accept answer');
+      toast.error(error instanceof Error ? error.message : 'Failed to update answer');
+    } finally {
+      setIsAccepting(null);
     }
   };
 
   const handleLikeAnswer = async (answerId: string) => {
     if (!user) {
-      toast.error('Please login to like');
+      toast.error('Please login to vote');
       return;
     }
 
@@ -171,7 +232,7 @@ export function QuestionPageClient({
         credentials: 'include'
       });
 
-      if (!res.ok) throw new Error('Failed to like');
+      if (!res.ok) throw new Error('Failed to vote');
 
       const data = await res.json();
       setAnswerLikes(prev => ({ ...prev, [answerId]: data.liked }));
@@ -179,7 +240,7 @@ export function QuestionPageClient({
         a.answer_id === answerId ? { ...a, like_count: data.like_count } : a
       ));
     } catch (error) {
-      toast.error('Failed to like');
+      toast.error('Failed to vote');
     }
   };
 
@@ -240,150 +301,252 @@ export function QuestionPageClient({
     }
   };
 
+  // Get card styling based on answer status
+  const getAnswerCardStyle = (answer: Answer) => {
+    if (answer.is_accepted) {
+      return 'border-green-300 dark:border-green-700 bg-green-50/50 dark:bg-green-950/30';
+    }
+    if (answer.answer_id === topVotedAnswerId) {
+      return 'border-amber-300 dark:border-amber-700 bg-amber-50/30 dark:bg-amber-950/20';
+    }
+    return 'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900';
+  };
+
   return (
-    <section>
-      {/* Answers Header */}
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold" data-testid="answers-count">
+    <section data-testid="answers-section">
+      {/* Answers Header with Sort Options */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <h2 className="text-xl font-bold dark:text-white" data-testid="answers-count">
           {answers.length} {answers.length === 1 ? 'Answer' : 'Answers'}
         </h2>
+        
+        {answers.length > 1 && (
+          <div className="flex items-center gap-2 bg-gray-100 dark:bg-gray-800 rounded-full p-1">
+            <button
+              onClick={() => setSortBy('top')}
+              className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
+                sortBy === 'top'
+                  ? 'bg-white dark:bg-gray-700 text-purple-600 dark:text-purple-400 shadow-sm'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+              }`}
+              data-testid="sort-top"
+            >
+              Top
+            </button>
+            <button
+              onClick={() => setSortBy('newest')}
+              className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
+                sortBy === 'newest'
+                  ? 'bg-white dark:bg-gray-700 text-purple-600 dark:text-purple-400 shadow-sm'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+              }`}
+              data-testid="sort-newest"
+            >
+              Newest
+            </button>
+            <button
+              onClick={() => setSortBy('oldest')}
+              className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
+                sortBy === 'oldest'
+                  ? 'bg-white dark:bg-gray-700 text-purple-600 dark:text-purple-400 shadow-sm'
+                  : 'text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white'
+              }`}
+              data-testid="sort-oldest"
+            >
+              Oldest
+            </button>
+          </div>
+        )}
       </div>
 
       {/* Answers List */}
       <div className="space-y-4" data-testid="answers-list">
-        {answers.map((answer) => (
-          <article 
-            key={answer.answer_id}
-            className={`bg-white rounded-xl border p-6 ${answer.is_accepted ? 'border-green-300 bg-green-50/30' : ''}`}
-            data-testid={`answer-${answer.answer_id}`}
-          >
-            <div className="flex gap-4">
-              {/* Vote/Accept Column */}
-              <div className="flex flex-col items-center gap-2">
-                {/* Like Button */}
-                <button
-                  onClick={() => handleLikeAnswer(answer.answer_id)}
-                  className={`p-2 rounded-full transition-colors ${
-                    answerLikes[answer.answer_id] 
-                      ? 'bg-purple-100 text-purple-600' 
-                      : 'hover:bg-gray-100 text-gray-400'
-                  }`}
-                  title="Like this answer"
-                >
-                  <ThumbsUp className={`h-5 w-5 ${answerLikes[answer.answer_id] ? 'fill-current' : ''}`} />
-                </button>
-                <span className="font-medium">{answer.like_count}</span>
-
-                {/* Accept Button (for question owner) */}
-                {isQuestionOwner && !answer.is_accepted && (
+        {sortedAnswers.length > 0 ? (
+          sortedAnswers.map((answer) => (
+            <article 
+              key={answer.answer_id}
+              className={`rounded-xl border p-4 sm:p-6 transition-all ${getAnswerCardStyle(answer)}`}
+              data-testid={`answer-${answer.answer_id}`}
+              data-accepted={answer.is_accepted}
+            >
+              <div className="flex gap-3 sm:gap-4">
+                {/* Vote/Accept Column */}
+                <div className="flex flex-col items-center gap-1 sm:gap-2 w-12 sm:w-14 flex-shrink-0">
+                  {/* Vote Button */}
                   <button
-                    onClick={() => handleAcceptAnswer(answer.answer_id)}
-                    className="p-2 rounded-full hover:bg-green-100 text-gray-400 hover:text-green-600 transition-colors"
-                    title="Accept this answer"
-                    data-testid={`accept-answer-${answer.answer_id}`}
+                    onClick={() => handleLikeAnswer(answer.answer_id)}
+                    className={`p-2 rounded-full transition-all active:scale-95 ${
+                      answerLikes[answer.answer_id] 
+                        ? 'bg-purple-100 dark:bg-purple-900/50 text-purple-600 dark:text-purple-400' 
+                        : 'hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 dark:text-gray-500'
+                    }`}
+                    title={answerLikes[answer.answer_id] ? 'Remove upvote' : 'Upvote this answer'}
+                    data-testid={`vote-answer-${answer.answer_id}`}
                   >
-                    <CheckCircle className="h-6 w-6" />
+                    <ThumbsUp className={`h-5 w-5 ${answerLikes[answer.answer_id] ? 'fill-current' : ''}`} />
                   </button>
-                )}
-                {answer.is_accepted && (
-                  <div className="p-2 text-green-600" title="Accepted answer">
-                    <CheckCircle className="h-6 w-6 fill-green-100" />
-                  </div>
-                )}
-              </div>
+                  
+                  {/* Vote Count */}
+                  <span className={`font-semibold text-base ${
+                    answer.like_count > 0 
+                      ? 'text-gray-900 dark:text-white' 
+                      : 'text-gray-400 dark:text-gray-500'
+                  }`}>
+                    {answer.like_count}
+                  </span>
 
-              {/* Answer Content */}
-              <div className="flex-1 min-w-0">
-                {answer.is_accepted && (
-                  <Badge variant="green" className="mb-3">Accepted Answer</Badge>
-                )}
-                
-                <div 
-                  className="question-content mb-4"
-                  dangerouslySetInnerHTML={{ __html: answer.content }}
-                />
-
-                {/* Answer Footer */}
-                <div className="flex items-center justify-between pt-4 border-t">
-                  {answer.user && (
-                    <Link 
-                      href={`/u/${answer.user.username}`}
-                      className="flex items-center gap-2 hover:opacity-80 transition-opacity"
-                    >
-                      <Avatar className="h-8 w-8">
-                        <AvatarImage src={answer.user.avatar_url} />
-                        <AvatarFallback className="text-xs">{answer.user.username?.[0]?.toUpperCase()}</AvatarFallback>
-                      </Avatar>
-                      <div className="text-sm">
-                        <span className="font-medium">{answer.user.username}</span>
-                        <span className="text-purple-600 ml-1">{answer.user.reputation}</span>
-                      </div>
-                    </Link>
-                  )}
-                  <div className="flex items-center gap-2">
+                  {/* Accept Button/Status */}
+                  {isQuestionOwner ? (
                     <button
-                      onClick={() => toggleComments(answer.answer_id)}
-                      className="text-sm text-gray-500 hover:text-purple-600 flex items-center gap-1"
+                      onClick={() => handleAcceptAnswer(answer.answer_id)}
+                      disabled={isAccepting === answer.answer_id}
+                      className={`p-2 rounded-full transition-all active:scale-95 ${
+                        answer.is_accepted
+                          ? 'bg-green-100 dark:bg-green-900/50 text-green-600 dark:text-green-400'
+                          : 'hover:bg-green-100 dark:hover:bg-green-900/30 text-gray-400 dark:text-gray-500 hover:text-green-600 dark:hover:text-green-400'
+                      }`}
+                      title={answer.is_accepted ? 'Click to unaccept' : 'Accept this answer'}
+                      data-testid={`accept-answer-${answer.answer_id}`}
                     >
-                      <MessageSquare className="h-4 w-4" />
-                      Comments
+                      {isAccepting === answer.answer_id ? (
+                        <Loader2 className="h-6 w-6 animate-spin" />
+                      ) : (
+                        <CheckCircle className={`h-6 w-6 ${answer.is_accepted ? 'fill-green-100 dark:fill-green-900' : ''}`} />
+                      )}
                     </button>
-                    <ReportButton targetType="answer" targetId={answer.answer_id} />
-                    <span className="text-sm text-gray-500">
-                      answered {formatDate(answer.created_at)}
-                    </span>
-                  </div>
+                  ) : answer.is_accepted ? (
+                    <div className="p-2 text-green-600 dark:text-green-400" title="Accepted answer">
+                      <CheckCircle className="h-6 w-6 fill-green-100 dark:fill-green-900" />
+                    </div>
+                  ) : null}
                 </div>
 
-                {/* Comments Section */}
-                {showComments[answer.answer_id] && (
-                  <div className="mt-4 pt-4 border-t space-y-3">
-                    {answerComments[answer.answer_id]?.map(comment => (
-                      <div key={comment.comment_id} className="flex gap-2 text-sm">
-                        <Link href={`/u/${comment.user?.username}`} className="flex-shrink-0">
-                          <Avatar className="h-6 w-6">
-                            <AvatarImage src={comment.user?.avatar_url} />
-                            <AvatarFallback className="text-xs">{comment.user?.username?.[0]?.toUpperCase()}</AvatarFallback>
-                          </Avatar>
-                        </Link>
-                        <div className="flex-1">
-                          <span className="font-medium text-purple-600">{comment.user?.username}</span>
-                          {' '}
-                          <span className="text-gray-700">{comment.content}</span>
-                          <span className="text-gray-400 text-xs ml-2">{formatDate(comment.created_at)}</span>
+                {/* Answer Content */}
+                <div className="flex-1 min-w-0">
+                  {/* Status Badges */}
+                  {(answer.is_accepted || answer.answer_id === topVotedAnswerId) && (
+                    <div className="flex flex-wrap gap-2 mb-3">
+                      {answer.is_accepted && (
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-green-600 text-white rounded-lg text-sm font-medium shadow-sm">
+                          <Check className="w-4 h-4" />
+                          <span>Accepted Answer</span>
                         </div>
-                      </div>
-                    ))}
-                    
-                    {user && (
-                      <div className="flex gap-2">
-                        <input
-                          type="text"
-                          value={newComment[answer.answer_id] || ''}
-                          onChange={(e) => setNewComment(prev => ({ ...prev, [answer.answer_id]: e.target.value }))}
-                          placeholder="Add a comment..."
-                          className="flex-1 text-sm px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
-                          onKeyDown={(e) => e.key === 'Enter' && submitComment(answer.answer_id)}
-                        />
-                        <Button
-                          size="sm"
-                          onClick={() => submitComment(answer.answer_id)}
-                        >
-                          <Send className="h-4 w-4" />
-                        </Button>
-                      </div>
+                      )}
+                      {answer.answer_id === topVotedAnswerId && !answer.is_accepted && (
+                        <div className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-amber-500 text-white rounded-lg text-sm font-medium shadow-sm">
+                          <Trophy className="w-4 h-4" />
+                          <span>Top Voted</span>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                  
+                  {/* Content */}
+                  <div 
+                    className="question-content mb-4"
+                    dangerouslySetInnerHTML={{ __html: answer.content }}
+                  />
+
+                  {/* Answer Footer */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-gray-200 dark:border-gray-700">
+                    {/* Author Info */}
+                    {answer.user && (
+                      <Link 
+                        href={`/u/${answer.user.username}`}
+                        className="flex items-center gap-2 hover:opacity-80 transition-opacity"
+                      >
+                        <Avatar className="h-8 w-8">
+                          <AvatarImage src={answer.user.avatar_url} />
+                          <AvatarFallback className="text-xs bg-gradient-to-br from-purple-500 to-pink-500 text-white">
+                            {answer.user.username?.[0]?.toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="text-sm">
+                          <span className="font-medium text-gray-900 dark:text-white hover:text-purple-600 dark:hover:text-purple-400">
+                            {answer.user.username}
+                          </span>
+                          <span className="text-purple-600 dark:text-purple-400 ml-1 font-medium">
+                            {answer.user.reputation} rep
+                          </span>
+                        </div>
+                      </Link>
                     )}
+                    
+                    {/* Actions */}
+                    <div className="flex items-center gap-3 text-sm">
+                      <button
+                        onClick={() => toggleComments(answer.answer_id)}
+                        className="text-gray-500 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 flex items-center gap-1 transition-colors"
+                      >
+                        <MessageSquare className="h-4 w-4" />
+                        <span className="hidden sm:inline">Comments</span>
+                      </button>
+                      <ShareButton 
+                        title="Check out this answer"
+                        description=""
+                      />
+                      <ReportButton targetType="answer" targetId={answer.answer_id} />
+                      <span className="text-gray-400 dark:text-gray-500 hidden sm:inline">
+                        {formatDate(answer.created_at)}
+                      </span>
+                    </div>
                   </div>
-                )}
+
+                  {/* Comments Section */}
+                  {showComments[answer.answer_id] && (
+                    <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700 space-y-3">
+                      {answerComments[answer.answer_id]?.map(comment => (
+                        <div key={comment.comment_id} className="flex gap-2 text-sm">
+                          <Link href={`/u/${comment.user?.username}`} className="flex-shrink-0">
+                            <Avatar className="h-6 w-6">
+                              <AvatarImage src={comment.user?.avatar_url} />
+                              <AvatarFallback className="text-xs">{comment.user?.username?.[0]?.toUpperCase()}</AvatarFallback>
+                            </Avatar>
+                          </Link>
+                          <div className="flex-1">
+                            <span className="font-medium text-purple-600 dark:text-purple-400">{comment.user?.username}</span>
+                            {' '}
+                            <span className="text-gray-700 dark:text-gray-300">{comment.content}</span>
+                            <span className="text-gray-400 dark:text-gray-500 text-xs ml-2">{formatDate(comment.created_at)}</span>
+                          </div>
+                        </div>
+                      ))}
+                      
+                      {user && (
+                        <div className="flex gap-2">
+                          <input
+                            type="text"
+                            value={newComment[answer.answer_id] || ''}
+                            onChange={(e) => setNewComment(prev => ({ ...prev, [answer.answer_id]: e.target.value }))}
+                            placeholder="Add a comment..."
+                            className="flex-1 text-sm px-3 py-2 border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                            onKeyDown={(e) => e.key === 'Enter' && submitComment(answer.answer_id)}
+                          />
+                          <Button
+                            size="sm"
+                            onClick={() => submitComment(answer.answer_id)}
+                          >
+                            <Send className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
-            </div>
-          </article>
-        ))}
+            </article>
+          ))
+        ) : (
+          <div className="text-center py-12 bg-gray-50 dark:bg-gray-800/50 rounded-xl border border-gray-200 dark:border-gray-700">
+            <MessageSquare className="w-12 h-12 text-gray-400 dark:text-gray-500 mx-auto mb-3" />
+            <p className="text-gray-600 dark:text-gray-400">No answers yet. Be the first to answer!</p>
+          </div>
+        )}
       </div>
 
       {/* Answer Form */}
-      <div className="mt-8 bg-white rounded-xl border p-6" data-testid="answer-form-section">
-        <h3 className="text-lg font-semibold mb-4">Your Answer</h3>
+      <div className="mt-8 bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-4 sm:p-6" data-testid="answer-form-section">
+        <h3 className="text-lg font-semibold mb-4 dark:text-white">Your Answer</h3>
         
         {user ? (
           <form onSubmit={handleSubmitAnswer}>
@@ -396,8 +559,8 @@ export function QuestionPageClient({
                 imageFolder="answers"
               />
             </div>
-            <div className="flex items-center justify-between mt-4">
-              <p className="text-sm text-gray-500">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mt-4">
+              <p className="text-sm text-gray-500 dark:text-gray-400">
                 {newAnswer.replace(/<[^>]*>/g, '').length} characters (minimum 30)
               </p>
               <Button 
@@ -408,16 +571,16 @@ export function QuestionPageClient({
                 {isSubmitting ? (
                   <>
                     <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                    Submitting...
+                    Posting...
                   </>
                 ) : 'Post Your Answer'}
               </Button>
             </div>
           </form>
         ) : (
-          <div className="text-center py-8 bg-gray-50 rounded-lg">
-            <MessageSquare className="h-12 w-12 mx-auto text-gray-400 mb-4" />
-            <p className="text-gray-600 mb-4">Sign in to answer this question</p>
+          <div className="text-center py-8 bg-gray-50 dark:bg-gray-800/50 rounded-lg">
+            <MessageSquare className="h-12 w-12 mx-auto text-gray-400 dark:text-gray-500 mb-4" />
+            <p className="text-gray-600 dark:text-gray-400 mb-4">Sign in to answer this question</p>
             <Link href="/login">
               <Button>Sign In to Answer</Button>
             </Link>
