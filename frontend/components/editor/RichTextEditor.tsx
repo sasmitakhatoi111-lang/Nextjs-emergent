@@ -5,6 +5,8 @@ import StarterKit from '@tiptap/starter-kit';
 import Link from '@tiptap/extension-link';
 import Placeholder from '@tiptap/extension-placeholder';
 import Underline from '@tiptap/extension-underline';
+import Image from '@tiptap/extension-image';
+import Mention from '@tiptap/extension-mention';
 import { 
   Bold, 
   Italic, 
@@ -16,23 +18,29 @@ import {
   Heading1,
   Heading2,
   Undo,
-  Redo
+  Redo,
+  AtSign
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { ImageUploadButton } from './ImageUploadButton';
+import { mentionSuggestion } from './mentionSuggestion';
 import { useState, useEffect } from 'react';
+import 'tippy.js/dist/tippy.css';
 
 interface RichTextEditorProps {
   content: string;
   onChange: (html: string) => void;
   placeholder?: string;
   minHeight?: string;
+  imageFolder?: string;
 }
 
 export function RichTextEditor({ 
   content, 
   onChange, 
   placeholder = "Write your content here...",
-  minHeight = "200px"
+  minHeight = "200px",
+  imageFolder = "uploads"
 }: RichTextEditorProps) {
   const [showLinkInput, setShowLinkInput] = useState(false);
   const [linkUrl, setLinkUrl] = useState('');
@@ -53,6 +61,31 @@ export function RichTextEditor({
       }),
       Placeholder.configure({
         placeholder,
+      }),
+      Image.configure({
+        HTMLAttributes: {
+          class: 'rounded-lg max-w-full h-auto my-4',
+        },
+      }),
+      Mention.configure({
+        HTMLAttributes: {
+          class: 'mention bg-purple-100 text-purple-700 px-1 py-0.5 rounded font-medium',
+        },
+        suggestion: mentionSuggestion,
+        renderText({ node }) {
+          return `@${node.attrs.label}`;
+        },
+        renderHTML({ node }) {
+          return [
+            'a',
+            {
+              class: 'mention bg-purple-100 text-purple-700 px-1 py-0.5 rounded font-medium no-underline hover:bg-purple-200',
+              href: `/profile/${node.attrs.label}`,
+              'data-mention': node.attrs.id,
+            },
+            `@${node.attrs.label}`,
+          ];
+        },
       }),
     ],
     content,
@@ -100,6 +133,10 @@ export function RichTextEditor({
   const removeLink = () => {
     editor.chain().focus().unsetLink().run();
     setShowLinkInput(false);
+  };
+
+  const handleImageUploaded = (url: string) => {
+    editor.chain().focus().setImage({ src: url }).run();
   };
 
   const ToolbarButton = ({ 
@@ -205,6 +242,18 @@ export function RichTextEditor({
           title="Add Link"
         >
           <LinkIcon className="h-4 w-4" />
+        </ToolbarButton>
+
+        <ImageUploadButton 
+          onImageUploaded={handleImageUploaded}
+          folder={imageFolder}
+        />
+
+        <ToolbarButton
+          onClick={() => editor.chain().focus().insertContent('@').run()}
+          title="Mention someone (@)"
+        >
+          <AtSign className="h-4 w-4" />
         </ToolbarButton>
 
         <div className="w-px h-6 bg-gray-300 mx-1" />

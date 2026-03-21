@@ -390,6 +390,7 @@ export function QuestionPageClient({
                 onChange={setNewAnswer}
                 placeholder="Write your answer here... (minimum 30 characters)"
                 minHeight="200px"
+                imageFolder="answers"
               />
             </div>
             <div className="flex items-center justify-between mt-4">

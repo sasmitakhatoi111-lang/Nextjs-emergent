@@ -10,7 +10,7 @@ interface Topic {
   slug: string;
   description?: string;
   question_count: number;
-  follower_count: number;
+  followers_count: number;
   icon?: string;
   color?: string;
   is_featured?: boolean;
@@ -42,8 +42,8 @@ export function TopicCard({ topic }: TopicCardProps) {
         <h3 className="font-semibold text-lg mb-1 line-clamp-1">{topic.name}</h3>
         <p className="text-sm text-gray-600 mb-3 line-clamp-2">{topic.description || 'Explore questions in this topic'}</p>
         <div className="flex items-center gap-4 text-sm text-gray-500">
-          <span>{formatNumber(topic.question_count)} questions</span>
-          <span>{formatNumber(topic.follower_count)} followers</span>
+          <span>{formatNumber(topic.question_count || 0)} questions</span>
+          <span>{formatNumber(topic.followers_count || 0)} followers</span>
         </div>
       </div>
     </Link>

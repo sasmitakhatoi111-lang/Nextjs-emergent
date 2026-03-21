@@ -16,7 +16,7 @@ interface Topic {
   slug: string;
   description?: string;
   question_count: number;
-  follower_count: number;
+  followers_count: number;
   icon?: string;
   color?: string;
   is_featured?: boolean;

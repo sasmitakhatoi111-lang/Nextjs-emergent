@@ -160,6 +160,7 @@ function AskQuestionForm() {
                   onChange={setContent}
                   placeholder="Describe your problem in detail. Include what you've tried, error messages, or code snippets if relevant."
                   minHeight="200px"
+                  imageFolder="questions"
                 />
               </div>
               <p className="text-sm text-gray-500 mt-2">
