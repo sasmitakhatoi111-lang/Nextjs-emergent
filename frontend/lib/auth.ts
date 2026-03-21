@@ -34,6 +34,7 @@ export interface User {
   current_city?: string;
   home_city?: string;
   website?: string;
+  followed_topics?: string[];
 }
 
 export async function hashPassword(password: string): Promise<string> {

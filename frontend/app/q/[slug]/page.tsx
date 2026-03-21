@@ -190,6 +190,33 @@ export default async function QuestionPage({ params }: Props) {
 
   const { question, answers, relatedQuestions } = data;
 
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://weboask.com';
+
+  // Generate BreadcrumbList JSON-LD
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: baseUrl
+      },
+      ...(question.topic ? [{
+        '@type': 'ListItem',
+        position: 2,
+        name: question.topic.name,
+        item: `${baseUrl}/t/${question.topic.slug}`
+      }] : []),
+      {
+        '@type': 'ListItem',
+        position: question.topic ? 3 : 2,
+        name: question.title
+      }
+    ]
+  };
+
   // Generate JSON-LD structured data
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -230,28 +257,49 @@ export default async function QuestionPage({ params }: Props) {
 
   return (
     <>
+      {/* BreadcrumbList Schema for SEO */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      {/* QAPage Schema */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
 
       <div className="container mx-auto px-4 py-6" data-testid="question-page">
-        {/* Breadcrumb */}
-        <nav className="flex items-center gap-2 text-sm text-gray-600 mb-6" aria-label="Breadcrumb">
-          <Link href="/" className="hover:text-purple-600 transition-colors flex items-center gap-1">
-            <Home className="h-4 w-4" />
-            <span>Home</span>
+        {/* Breadcrumb Navigation */}
+        <nav 
+          className="flex items-center gap-1.5 text-xs sm:text-sm text-gray-500 mb-6" 
+          aria-label="Breadcrumb"
+          data-testid="breadcrumb-nav"
+        >
+          <Link 
+            href="/" 
+            className="hover:text-purple-600 transition-colors flex items-center gap-1 flex-shrink-0"
+          >
+            <Home className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Home</span>
           </Link>
-          <ChevronRight className="h-4 w-4" />
           {question.topic && (
             <>
-              <Link href={`/t/${question.topic.slug}`} className="hover:text-purple-600 transition-colors">
+              <ChevronRight className="h-3.5 w-3.5 text-gray-400 flex-shrink-0" />
+              <Link 
+                href={`/t/${question.topic.slug}`} 
+                className="hover:text-purple-600 transition-colors truncate max-w-[120px] sm:max-w-none"
+              >
                 {question.topic.name}
               </Link>
-              <ChevronRight className="h-4 w-4" />
             </>
           )}
-          <span className="text-gray-400 truncate max-w-[200px]">{question.title}</span>
+          {/* Question title - hidden on mobile for minimal breadcrumb */}
+          <span className="hidden sm:flex items-center gap-1.5">
+            <ChevronRight className="h-3.5 w-3.5 text-gray-400 flex-shrink-0" />
+            <span className="text-gray-400 truncate max-w-[200px] lg:max-w-[400px]">
+              {question.title}
+            </span>
+          </span>
         </nav>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

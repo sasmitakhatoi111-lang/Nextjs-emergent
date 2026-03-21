@@ -97,20 +97,55 @@ export default async function TopicPage({ params }: Props) {
   }
 
   const { topic, questions, topContributors } = data;
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://weboask.com';
+
+  // BreadcrumbList JSON-LD for SEO
+  const breadcrumbJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Home',
+        item: baseUrl
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Topics',
+        item: `${baseUrl}/topics`
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: topic.name
+      }
+    ]
+  };
 
   return (
-    <div className="container mx-auto px-4 py-6" data-testid="topic-page">
-      {/* Breadcrumb */}
-      <nav className="flex items-center gap-2 text-sm text-gray-600 mb-6">
-        <Link href="/" className="hover:text-purple-600 flex items-center gap-1">
-          <Home className="h-4 w-4" />
-          Home
-        </Link>
-        <ChevronRight className="h-4 w-4" />
-        <Link href="/topics" className="hover:text-purple-600">Topics</Link>
-        <ChevronRight className="h-4 w-4" />
-        <span className="text-gray-400">{topic.name}</span>
-      </nav>
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <div className="container mx-auto px-4 py-6" data-testid="topic-page">
+        {/* Breadcrumb */}
+        <nav 
+          className="flex items-center gap-1.5 text-xs sm:text-sm text-gray-500 mb-6"
+          aria-label="Breadcrumb"
+          data-testid="breadcrumb-nav"
+        >
+          <Link href="/" className="hover:text-purple-600 flex items-center gap-1">
+            <Home className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Home</span>
+          </Link>
+          <ChevronRight className="h-3.5 w-3.5 text-gray-400" />
+          <Link href="/topics" className="hover:text-purple-600">Topics</Link>
+          <ChevronRight className="h-3.5 w-3.5 text-gray-400" />
+          <span className="text-gray-400 truncate max-w-[150px] sm:max-w-none">{topic.name}</span>
+        </nav>
 
       {/* Topic Header */}
       <div className="bg-white rounded-xl border p-6 mb-6">
@@ -197,5 +232,6 @@ export default async function TopicPage({ params }: Props) {
         </div>
       </div>
     </div>
+    </>
   );
 }
