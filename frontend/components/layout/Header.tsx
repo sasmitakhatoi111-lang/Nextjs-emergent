@@ -18,7 +18,6 @@ import {
 } from '@/components/ui/dropdown-menu';
 import {
   Search,
-  Bell,
   Menu,
   X,
   User,
@@ -29,6 +28,8 @@ import {
   Shield,
   PlusCircle
 } from 'lucide-react';
+import { NotificationBell } from '@/components/notifications/NotificationBell';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 export function Header() {
   const { user, loading, logout } = useAuth();
@@ -49,7 +50,7 @@ export function Header() {
   if (isAuthPage) return null;
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-white/80 backdrop-blur-md" data-testid="main-header">
+    <header className="sticky top-0 z-50 w-full border-b border-gray-200 dark:border-gray-800 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md" data-testid="main-header">
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
@@ -69,7 +70,7 @@ export function Header() {
                 placeholder="Search questions..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 bg-gray-50 border-gray-200"
+                className="pl-10 bg-gray-50 dark:bg-gray-800 border-gray-200 dark:border-gray-700"
                 data-testid="search-input"
               />
             </div>
@@ -90,16 +91,10 @@ export function Header() {
                 </Link>
 
                 {/* Notifications */}
-                <Link href="/notifications">
-                  <Button variant="ghost" size="icon" className="relative" data-testid="notifications-btn">
-                    <Bell className="h-5 w-5" />
-                    {unreadCount > 0 && (
-                      <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-red-500 text-white text-xs flex items-center justify-center font-medium" data-testid="notification-badge">
-                        {unreadCount > 99 ? '99+' : unreadCount}
-                      </span>
-                    )}
-                  </Button>
-                </Link>
+                <NotificationBell />
+
+                {/* Theme Toggle */}
+                <ThemeToggle />
 
                 {/* User Menu */}
                 <DropdownMenu>
@@ -165,6 +160,7 @@ export function Header() {
               </>
             ) : (
               <>
+                <ThemeToggle />
                 <Link href="/login">
                   <Button variant="ghost" data-testid="login-btn">Log In</Button>
                 </Link>

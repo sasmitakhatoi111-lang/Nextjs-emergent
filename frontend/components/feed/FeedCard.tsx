@@ -43,7 +43,7 @@ export const FeedCard = memo(function FeedCard({ item }: FeedCardProps) {
 
   return (
     <article 
-      className="bg-white border border-gray-200 rounded-xl shadow-sm hover:shadow-md transition-all duration-200"
+      className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl shadow-sm hover:shadow-md transition-all duration-200"
       data-testid={`feed-card-${item.question_id}`}
     >
       <div className="p-4">
@@ -52,7 +52,7 @@ export const FeedCard = memo(function FeedCard({ item }: FeedCardProps) {
           href={`/u/${authorName}`}
           className="flex items-center gap-3 group"
         >
-          <Avatar className="h-10 w-10 ring-2 ring-transparent group-hover:ring-purple-200 transition-all">
+          <Avatar className="h-10 w-10 ring-2 ring-transparent group-hover:ring-purple-200 dark:group-hover:ring-purple-800 transition-all">
             <AvatarImage src={author?.avatar_url} alt={authorName} />
             <AvatarFallback className="bg-gradient-to-br from-purple-500 to-pink-500 text-white font-semibold">
               {authorName.charAt(0).toUpperCase()}
@@ -61,20 +61,20 @@ export const FeedCard = memo(function FeedCard({ item }: FeedCardProps) {
 
           <div className="flex flex-col min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-gray-900 group-hover:text-purple-600 transition-colors truncate text-sm">
+              <span className="font-semibold text-gray-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors truncate text-sm">
                 {authorName}
               </span>
               {author?.total_reputation && author.total_reputation > 100 && (
-                <span className="text-xs text-gray-500 font-medium">
+                <span className="text-xs text-gray-500 dark:text-gray-400 font-medium">
                   {author.total_reputation} rep
                 </span>
               )}
             </div>
-            <div className="flex items-center gap-2 text-xs text-gray-500">
+            <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
               {topic && (
                 <>
                   <span 
-                    className="font-medium truncate hover:text-purple-600"
+                    className="font-medium truncate hover:text-purple-600 dark:hover:text-purple-400"
                     style={{ color: topic.color || '#8B5CF6' }}
                   >
                     {topic.name}
@@ -91,13 +91,13 @@ export const FeedCard = memo(function FeedCard({ item }: FeedCardProps) {
         <div className="mt-3 space-y-2">
           <Link href={`/q/${item.slug}`} className="block group">
             {/* Title */}
-            <h3 className="text-[15px] sm:text-base font-semibold text-gray-900 group-hover:text-purple-600 transition-colors leading-snug mb-1.5">
+            <h3 className="text-[15px] sm:text-base font-semibold text-gray-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors leading-snug mb-1.5">
               {item.title}
             </h3>
             
             {/* Preview */}
             {item.content && (
-              <div className="text-sm text-gray-600 leading-relaxed">
+              <div className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed">
                 <p className={isExpanded ? '' : 'line-clamp-2'}>
                   {isExpanded ? plainContent : shortContent}
                 </p>
@@ -107,7 +107,7 @@ export const FeedCard = memo(function FeedCard({ item }: FeedCardProps) {
                       e.preventDefault();
                       setIsExpanded(true);
                     }}
-                    className="text-purple-600 hover:text-purple-700 font-medium text-sm mt-1"
+                    className="text-purple-600 dark:text-purple-400 hover:text-purple-700 font-medium text-sm mt-1"
                   >
                     Read more
                   </button>
@@ -118,7 +118,7 @@ export const FeedCard = memo(function FeedCard({ item }: FeedCardProps) {
                       e.preventDefault();
                       setIsExpanded(false);
                     }}
-                    className="text-purple-600 hover:text-purple-700 font-medium text-sm mt-1"
+                    className="text-purple-600 dark:text-purple-400 hover:text-purple-700 font-medium text-sm mt-1"
                   >
                     Show less
                   </button>
@@ -140,9 +140,9 @@ export const FeedCard = memo(function FeedCard({ item }: FeedCardProps) {
         </div>
 
         {/* Action Row */}
-        <div className="flex items-center gap-1 pt-4 mt-4 border-t border-gray-100">
+        <div className="flex items-center gap-1 pt-4 mt-4 border-t border-gray-100 dark:border-gray-800">
           {/* Like */}
-          <div className="flex items-center gap-1.5 px-3 py-2 text-gray-600 rounded-lg">
+          <div className="flex items-center gap-1.5 px-3 py-2 text-gray-600 dark:text-gray-400 rounded-lg">
             <ThumbsUp className="w-4 h-4" />
             <span className="text-sm font-medium">{item.like_count || 0}</span>
           </div>
@@ -151,7 +151,7 @@ export const FeedCard = memo(function FeedCard({ item }: FeedCardProps) {
           {item.answer_count > 0 && (
             <Link
               href={`/q/${item.slug}#answers`}
-              className="flex items-center gap-1.5 px-3 py-2 text-gray-600 hover:text-purple-600 hover:bg-purple-50 rounded-lg transition-all"
+              className="flex items-center gap-1.5 px-3 py-2 text-gray-600 dark:text-gray-400 hover:text-purple-600 dark:hover:text-purple-400 hover:bg-purple-50 dark:hover:bg-purple-900/20 rounded-lg transition-all"
             >
               <MessageSquare className="w-4 h-4" />
               <span className="text-sm font-medium">{item.answer_count}</span>
@@ -160,7 +160,7 @@ export const FeedCard = memo(function FeedCard({ item }: FeedCardProps) {
 
           {/* Views */}
           {item.view_count > 0 && (
-            <div className="flex items-center gap-1.5 px-3 py-2 text-gray-500">
+            <div className="flex items-center gap-1.5 px-3 py-2 text-gray-500 dark:text-gray-500">
               <Eye className="w-4 h-4" />
               <span className="text-sm font-medium hidden sm:inline">{item.view_count}</span>
             </div>

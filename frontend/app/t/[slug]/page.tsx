@@ -3,10 +3,10 @@ import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { getDb } from '@/lib/db';
 import { QuestionCard } from '@/components/questions/QuestionCard';
+import { TopicHeader } from '@/components/topics/TopicHeader';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Users, MessageSquare, ChevronRight, Home } from 'lucide-react';
+import { MessageSquare, ChevronRight, Home } from 'lucide-react';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -147,37 +147,8 @@ export default async function TopicPage({ params }: Props) {
           <span className="text-gray-400 truncate max-w-[150px] sm:max-w-none">{topic.name}</span>
         </nav>
 
-      {/* Topic Header */}
-      <div className="bg-white rounded-xl border p-6 mb-6">
-        <div className="flex items-start gap-4">
-          <div 
-            className="h-16 w-16 rounded-xl flex items-center justify-center text-3xl"
-            style={{ backgroundColor: topic.color || '#f3e8ff' }}
-          >
-            {topic.icon || '💬'}
-          </div>
-          <div className="flex-1">
-            <div className="flex items-center gap-2 mb-2">
-              <h1 className="text-2xl md:text-3xl font-bold">{topic.name}</h1>
-              {topic.is_featured && <Badge variant="purple">Featured</Badge>}
-            </div>
-            <p className="text-gray-600 mb-4">{topic.description || `Questions about ${topic.name}`}</p>
-            <div className="flex items-center gap-6 text-sm">
-              <span className="flex items-center gap-2">
-                <MessageSquare className="h-4 w-4 text-purple-600" />
-                <strong>{topic.question_count}</strong> questions
-              </span>
-              <span className="flex items-center gap-2">
-                <Users className="h-4 w-4 text-blue-600" />
-                <strong>{topic.follower_count}</strong> followers
-              </span>
-            </div>
-          </div>
-          <Link href={`/ask?topic=${slug}`}>
-            <Button>Ask Question</Button>
-          </Link>
-        </div>
-      </div>
+        {/* Topic Header with Follow Button */}
+        <TopicHeader topic={topic as any} />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Questions */}

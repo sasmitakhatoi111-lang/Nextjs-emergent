@@ -22,33 +22,71 @@ export async function GET(request: NextRequest) {
 
     switch (type) {
       case 'for-you':
-        // Personalized feed based on user's followed topics and activity
+        // Personalized feed: mix of followed topics + trending + recent activity
         if (user) {
           const followedTopics = user.followed_topics || [];
           
           if (followedTopics.length > 0) {
-            // Get questions from followed topics
-            const questions = await db.collection('questions')
+            // Get a mix: 60% from followed topics, 40% trending/new
+            const followedLimit = Math.ceil(limit * 0.6);
+            const trendingLimit = limit - followedLimit;
+            
+            // Questions from followed topics (newest first)
+            const followedQuestions = await db.collection('questions')
               .find({
                 is_deleted: { $ne: true },
                 'topic.slug': { $in: followedTopics }
               }, { projection: { _id: 0 } })
               .sort({ created_at: -1 })
-              .skip(skip)
-              .limit(limit + 1)
+              .skip(Math.floor(skip * 0.6))
+              .limit(followedLimit + 1)
               .toArray();
 
-            hasMore = questions.length > limit;
-            items = questions.slice(0, limit);
+            // Trending questions NOT in followed topics (for discovery)
+            const trendingQuestions = await getPersonalizedTrending(
+              db, 
+              followedTopics,
+              Math.floor(skip * 0.4),
+              trendingLimit + 1
+            );
+
+            // Merge and dedupe
+            const seenIds = new Set<string>();
+            const merged: any[] = [];
+            
+            // Interleave: 2 followed, 1 trending
+            let fIdx = 0, tIdx = 0;
+            while (merged.length < limit && (fIdx < followedQuestions.length || tIdx < trendingQuestions.length)) {
+              // Add 2 from followed
+              for (let i = 0; i < 2 && fIdx < followedQuestions.length; i++) {
+                const q = followedQuestions[fIdx++];
+                if (!seenIds.has(q.question_id)) {
+                  seenIds.add(q.question_id);
+                  merged.push({ ...q, feed_source: 'following' });
+                }
+              }
+              // Add 1 from trending
+              if (tIdx < trendingQuestions.length && merged.length < limit) {
+                const q = trendingQuestions[tIdx++];
+                if (!seenIds.has(q.question_id)) {
+                  seenIds.add(q.question_id);
+                  merged.push({ ...q, feed_source: 'discover' });
+                }
+              }
+            }
+
+            hasMore = followedQuestions.length > followedLimit || trendingQuestions.length > trendingLimit;
+            items = merged.slice(0, limit);
           } else {
-            // Fallback to trending content
-            items = await getTrendingContent(db, skip, limit);
+            // No followed topics - show trending with a prompt
+            items = await getTrendingContent(db, skip, limit + 1);
             hasMore = items.length > limit;
             items = items.slice(0, limit);
+            message = 'Follow topics to personalize your feed!';
           }
         } else {
           // For non-authenticated users, show trending
-          items = await getTrendingContent(db, skip, limit);
+          items = await getTrendingContent(db, skip, limit + 1);
           hasMore = items.length > limit;
           items = items.slice(0, limit);
           message = 'Sign in to personalize your feed';
@@ -156,6 +194,53 @@ async function getTrendingContent(db: any, skip: number, limit: number) {
               $cond: {
                 if: { $gte: ['$created_at', sevenDaysAgo] },
                 then: 10,
+                else: 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    { $sort: { engagement_score: -1, created_at: -1 } },
+    { $skip: skip },
+    { $limit: limit },
+    { $project: { _id: 0 } }
+  ]).toArray();
+
+  return questions;
+}
+
+// Helper: Get trending content excluding followed topics (for discovery)
+async function getPersonalizedTrending(
+  db: any, 
+  excludeTopicSlugs: string[], 
+  skip: number, 
+  limit: number
+) {
+  const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+
+  const questions = await db.collection('questions').aggregate([
+    { 
+      $match: { 
+        is_deleted: { $ne: true },
+        // Exclude already followed topics for discovery
+        $or: [
+          { 'topic.slug': { $nin: excludeTopicSlugs } },
+          { topic: null }
+        ]
+      } 
+    },
+    {
+      $addFields: {
+        engagement_score: {
+          $add: [
+            { $ifNull: ['$like_count', 0] },
+            { $multiply: [{ $ifNull: ['$answer_count', 0] }, 2] },
+            { $multiply: [{ $ifNull: ['$view_count', 0] }, 0.1] },
+            {
+              $cond: {
+                if: { $gte: ['$created_at', sevenDaysAgo] },
+                then: 15, // Higher recency boost for discovery
                 else: 0
               }
             }

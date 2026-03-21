@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDb } from '@/lib/db';
 import { getCurrentUser, generateUniqueSlug } from '@/lib/auth';
+import { notifyTopicFollowers } from '@/lib/notifications';
 import { v4 as uuidv4 } from 'uuid';
 
 // GET /api/questions - List questions
@@ -165,6 +166,19 @@ export async function POST(request: NextRequest) {
       reference_id: questionId,
       created_at: now
     });
+
+    // Notify followers of the topic about the new question
+    if (topicData) {
+      notifyTopicFollowers(
+        db,
+        topicData.slug,
+        topicData.name,
+        user.user_id,
+        title,
+        slug,
+        user.username
+      ).catch(err => console.error('Failed to notify topic followers:', err));
+    }
 
     return NextResponse.json({ question }, { status: 201 });
   } catch (error) {
