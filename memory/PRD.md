@@ -238,6 +238,37 @@ Rebuild the WeboAsk Q&A platform from React.js to Next.js 14 with App Router for
     - Personalized feed based on followed topics
     - Empty states with appropriate CTAs
 
+### Phase 9 - Follow Topics, Notifications & Dark Mode ✅ (March 21, 2026)
+31. **Follow Topics UI**
+    - `/api/topics/follow` - GET status, POST follow/unfollow
+    - `FollowTopicButton` component with loading states
+    - Guest users see toast prompt to login
+    - Follower count updates in real-time
+    - `TopicHeader` component with Follow + Ask Question buttons
+
+32. **Activity Notifications (v1)**
+    - `/lib/notifications.ts` - Notification helper functions
+    - `notifyTopicFollowers()` - Batch notify on new questions
+    - `NotificationBell` component with dropdown in header
+    - Unread count badge, mark all read functionality
+    - Achievement notifications displayed
+    - 60-second polling for new notifications
+
+33. **Personalized Feed (v1)**
+    - "For You" feed: 60% from followed topics, 40% trending discovery
+    - "Following" feed: Only content from followed topics
+    - `getPersonalizedTrending()` - Discovery algorithm excludes followed topics
+    - Interleaved content (2 followed, 1 discovery)
+    - Feed source tracking (following vs discover)
+
+34. **Dark Mode**
+    - `ThemeProvider` with system preference detection
+    - `ThemeToggle` dropdown (Light/Dark/System)
+    - CSS variables in globals.css for light/dark themes
+    - localStorage persistence
+    - Flash prevention with inline script
+    - Meta theme-color updates for mobile browsers
+
 ## API Routes Implemented
 - `/api/auth/login` - User login
 - `/api/auth/signup` - User registration
@@ -275,9 +306,8 @@ Rebuild the WeboAsk Q&A platform from React.js to Next.js 14 with App Router for
 
 ## Prioritized Backlog
 
-### P1 - Next Tasks
-- [ ] Follow topics UI - Allow users to follow/unfollow from topic pages
-- [ ] Notifications for new activity on followed topics
+### P1 - Completed ✅
+All core features have been implemented including Follow Topics, Notifications, Personalized Feed, and Dark Mode.
 
 ### P5 - Future Enhancements
 - [ ] Full WebSocket implementation (replace polling)
