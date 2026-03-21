@@ -53,16 +53,18 @@ export function Header() {
     <header className="sticky top-0 z-50 w-full border-b border-gray-200 dark:border-gray-800 bg-white/80 dark:bg-gray-900/80 backdrop-blur-md" data-testid="main-header">
       <div className="container mx-auto px-4">
         <div className="flex h-16 items-center justify-between">
-          {/* Logo */}
-          <Link href="/" className="flex items-center space-x-2" data-testid="logo-link">
-            <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center">
-              <span className="text-white font-bold text-lg">W</span>
+          {/* Logo - Hybrid: Icon + Text on all sizes */}
+          <Link href="/" className="flex items-center gap-2 flex-shrink-0" data-testid="logo-link">
+            <div className="h-8 w-8 rounded-lg bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center shadow-sm">
+              <span className="text-white font-bold text-lg tracking-tight">W</span>
             </div>
-            <span className="text-xl font-bold text-gradient hidden sm:inline">WeboAsk</span>
+            <span className="text-lg sm:text-xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
+              WeboAsk
+            </span>
           </Link>
 
           {/* Search Bar - Desktop */}
-          <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-md mx-8">
+          <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-md mx-6 lg:mx-8">
             <div className="relative w-full">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
               <Input
