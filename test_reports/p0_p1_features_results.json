@@ -1,0 +1,153 @@
+{
+  "timestamp": "2026-03-21T06:19:51.695788",
+  "total_tests": 29,
+  "passed_tests": 10,
+  "success_rate": "34.5%",
+  "results": [
+    {
+      "test": "Admin Login",
+      "success": true,
+      "details": "Status: 200, Expected: 200"
+    },
+    {
+      "test": "Get Topics for Test Data",
+      "success": true,
+      "details": "Status: 200, Expected: 200"
+    },
+    {
+      "test": "Create Test Question",
+      "success": true,
+      "details": "Status: 200, Expected: 200"
+    },
+    {
+      "test": "Create Test Answer",
+      "success": true,
+      "details": "Status: 200, Expected: 200"
+    },
+    {
+      "test": "Check Like Status",
+      "success": false,
+      "details": "Status: 404, Expected: 200, Response: {'detail': 'API route not found'}"
+    },
+    {
+      "test": "Toggle Like on Answer",
+      "success": false,
+      "details": "Status: 405, Expected: 200, Response: {'detail': 'Method Not Allowed'}"
+    },
+    {
+      "test": "Check Like Status After Toggle",
+      "success": false,
+      "details": "Status: 404, Expected: 200, Response: {'detail': 'API route not found'}"
+    },
+    {
+      "test": "Toggle Unlike on Answer",
+      "success": false,
+      "details": "Status: 405, Expected: 200, Response: {'detail': 'Method Not Allowed'}"
+    },
+    {
+      "test": "Get Comments for Answer",
+      "success": false,
+      "details": "Status: 404, Expected: 200, Response: {'detail': 'API route not found'}"
+    },
+    {
+      "test": "Create Comment on Answer",
+      "success": false,
+      "details": "Status: 405, Expected: 201, Response: {'detail': 'Method Not Allowed'}"
+    },
+    {
+      "test": "Get Comments After Creation",
+      "success": false,
+      "details": "Status: 404, Expected: 200, Response: {'detail': 'API route not found'}"
+    },
+    {
+      "test": "Get User Notifications",
+      "success": true,
+      "details": "Status: 200, Expected: 200"
+    },
+    {
+      "test": "Get Notifications with Limit",
+      "success": true,
+      "details": "Status: 200, Expected: 200"
+    },
+    {
+      "test": "Get Unread Notifications",
+      "success": true,
+      "details": "Status: 200, Expected: 200"
+    },
+    {
+      "test": "Mark All Notifications as Read",
+      "success": false,
+      "details": "Status: 405, Expected: 200, Response: {'detail': 'Method Not Allowed'}"
+    },
+    {
+      "test": "Get Topics for Follow Test",
+      "success": true,
+      "details": "Status: 200, Expected: 200"
+    },
+    {
+      "test": "Toggle Follow Topic",
+      "success": false,
+      "details": "Status: 404, Expected: 200, Response: {'detail': 'Topic not found'}"
+    },
+    {
+      "test": "Check Topic Follow Status",
+      "success": false,
+      "details": "Status: 404, Expected: 200, Response: {'detail': 'API route not found'}"
+    },
+    {
+      "test": "Toggle Unfollow Topic",
+      "success": false,
+      "details": "Status: 404, Expected: 200, Response: {'detail': 'Topic not found'}"
+    },
+    {
+      "test": "Get User Settings",
+      "success": false,
+      "details": "Status: 404, Expected: 200, Response: {'detail': 'API route not found'}"
+    },
+    {
+      "test": "Update User Settings",
+      "success": false,
+      "details": "Status: 405, Expected: 200, Response: {'detail': 'Method Not Allowed'}"
+    },
+    {
+      "test": "Get Updated User Settings",
+      "success": false,
+      "details": "Status: 404, Expected: 200, Response: {'detail': 'API route not found'}"
+    },
+    {
+      "test": "Get Current User Profile",
+      "success": true,
+      "details": "Status: 200, Expected: 200"
+    },
+    {
+      "test": "Update User Profile",
+      "success": false,
+      "details": "Status: 405, Expected: 200, Response: {'detail': 'Method Not Allowed'}"
+    },
+    {
+      "test": "Get Updated User Profile",
+      "success": true,
+      "details": "Status: 200, Expected: 200"
+    },
+    {
+      "test": "Get Saved Questions",
+      "success": false,
+      "details": "Status: 404, Expected: 200, Response: {'detail': 'API route not found'}"
+    },
+    {
+      "test": "Save Question",
+      "success": false,
+      "details": "Status: 405, Expected: 200, Response: {'detail': 'Method Not Allowed'}"
+    },
+    {
+      "test": "Get Saved Questions After Save",
+      "success": false,
+      "details": "Status: 404, Expected: 200, Response: {'detail': 'API route not found'}"
+    },
+    {
+      "test": "Unsave Question",
+      "success": false,
+      "details": "Status: 405, Expected: 200, Response: {'detail': 'Method Not Allowed'}"
+    }
+  ]
+}

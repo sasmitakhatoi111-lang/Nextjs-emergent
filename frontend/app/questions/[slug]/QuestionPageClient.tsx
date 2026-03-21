@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/components/providers/AuthProvider';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { formatDate } from '@/lib/utils';
-import { CheckCircle, ThumbsUp, MessageSquare } from 'lucide-react';
+import { CheckCircle, ThumbsUp, MessageSquare, Bookmark, Send, Loader2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 interface Answer {
@@ -18,6 +18,17 @@ interface Answer {
   created_at: string;
   user?: {
     user_id: string;
+    username: string;
+    avatar_url?: string;
+    reputation: number;
+  } | null;
+}
+
+interface Comment {
+  comment_id: string;
+  content: string;
+  created_at: string;
+  user?: {
     username: string;
     avatar_url?: string;
     reputation: number;
@@ -39,8 +50,35 @@ export function QuestionPageClient({
   const [answers, setAnswers] = useState(initialAnswers);
   const [newAnswer, setNewAnswer] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [answerComments, setAnswerComments] = useState<Record<string, Comment[]>>({});
+  const [showComments, setShowComments] = useState<Record<string, boolean>>({});
+  const [newComment, setNewComment] = useState<Record<string, string>>({});
+  const [answerLikes, setAnswerLikes] = useState<Record<string, boolean>>({});
 
   const isQuestionOwner = user?.user_id === questionUserId;
+
+  // Fetch initial like status for answers
+  useEffect(() => {
+    if (user && answers.length > 0) {
+      answers.forEach(answer => {
+        checkLikeStatus(answer.answer_id);
+      });
+    }
+  }, [user, answers.length]);
+
+  const checkLikeStatus = async (answerId: string) => {
+    try {
+      const res = await fetch(`/api/likes?type=answer&target_id=${answerId}`, {
+        credentials: 'include'
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setAnswerLikes(prev => ({ ...prev, [answerId]: data.liked }));
+      }
+    } catch (error) {
+      console.error('Failed to check like status:', error);
+    }
+  };
 
   const handleSubmitAnswer = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -114,6 +152,89 @@ export function QuestionPageClient({
     }
   };
 
+  const handleLikeAnswer = async (answerId: string) => {
+    if (!user) {
+      toast.error('Please login to like');
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/likes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ target_type: 'answer', target_id: answerId }),
+        credentials: 'include'
+      });
+
+      if (!res.ok) throw new Error('Failed to like');
+
+      const data = await res.json();
+      setAnswerLikes(prev => ({ ...prev, [answerId]: data.liked }));
+      setAnswers(answers.map(a => 
+        a.answer_id === answerId ? { ...a, like_count: data.like_count } : a
+      ));
+    } catch (error) {
+      toast.error('Failed to like');
+    }
+  };
+
+  const loadComments = async (answerId: string) => {
+    try {
+      const res = await fetch(`/api/comments?type=answer&target_id=${answerId}`);
+      if (res.ok) {
+        const data = await res.json();
+        setAnswerComments(prev => ({ ...prev, [answerId]: data.comments || [] }));
+      }
+    } catch (error) {
+      console.error('Failed to load comments:', error);
+    }
+  };
+
+  const toggleComments = (answerId: string) => {
+    if (!showComments[answerId] && !answerComments[answerId]) {
+      loadComments(answerId);
+    }
+    setShowComments(prev => ({ ...prev, [answerId]: !prev[answerId] }));
+  };
+
+  const submitComment = async (answerId: string) => {
+    if (!user) {
+      toast.error('Please login to comment');
+      return;
+    }
+
+    const content = newComment[answerId]?.trim();
+    if (!content || content.length < 5) {
+      toast.error('Comment must be at least 5 characters');
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/comments', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          target_type: 'answer',
+          target_id: answerId,
+          content
+        }),
+        credentials: 'include'
+      });
+
+      if (!res.ok) throw new Error('Failed to add comment');
+
+      const data = await res.json();
+      setAnswerComments(prev => ({
+        ...prev,
+        [answerId]: [...(prev[answerId] || []), data.comment]
+      }));
+      setNewComment(prev => ({ ...prev, [answerId]: '' }));
+      toast.success('Comment added');
+    } catch (error) {
+      toast.error('Failed to add comment');
+    }
+  };
+
   return (
     <section>
       {/* Answers Header */}
@@ -132,8 +253,23 @@ export function QuestionPageClient({
             data-testid={`answer-${answer.answer_id}`}
           >
             <div className="flex gap-4">
-              {/* Accept Button (for question owner) */}
-              <div className="flex flex-col items-center">
+              {/* Vote/Accept Column */}
+              <div className="flex flex-col items-center gap-2">
+                {/* Like Button */}
+                <button
+                  onClick={() => handleLikeAnswer(answer.answer_id)}
+                  className={`p-2 rounded-full transition-colors ${
+                    answerLikes[answer.answer_id] 
+                      ? 'bg-purple-100 text-purple-600' 
+                      : 'hover:bg-gray-100 text-gray-400'
+                  }`}
+                  title="Like this answer"
+                >
+                  <ThumbsUp className={`h-5 w-5 ${answerLikes[answer.answer_id] ? 'fill-current' : ''}`} />
+                </button>
+                <span className="font-medium">{answer.like_count}</span>
+
+                {/* Accept Button (for question owner) */}
                 {isQuestionOwner && !answer.is_accepted && (
                   <button
                     onClick={() => handleAcceptAnswer(answer.answer_id)}
@@ -149,10 +285,6 @@ export function QuestionPageClient({
                     <CheckCircle className="h-6 w-6 fill-green-100" />
                   </div>
                 )}
-                <div className="flex items-center gap-1 mt-2 text-gray-500">
-                  <ThumbsUp className="h-4 w-4" />
-                  <span>{answer.like_count}</span>
-                </div>
               </div>
 
               {/* Answer Content */}
@@ -167,8 +299,8 @@ export function QuestionPageClient({
                 />
 
                 {/* Answer Footer */}
-                {answer.user && (
-                  <div className="flex items-center justify-between pt-4 border-t">
+                <div className="flex items-center justify-between pt-4 border-t">
+                  {answer.user && (
                     <Link 
                       href={`/profile/${answer.user.username}`}
                       className="flex items-center gap-2 hover:opacity-80 transition-opacity"
@@ -182,9 +314,59 @@ export function QuestionPageClient({
                         <span className="text-purple-600 ml-1">{answer.user.reputation}</span>
                       </div>
                     </Link>
+                  )}
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => toggleComments(answer.answer_id)}
+                      className="text-sm text-gray-500 hover:text-purple-600 flex items-center gap-1"
+                    >
+                      <MessageSquare className="h-4 w-4" />
+                      Comments
+                    </button>
                     <span className="text-sm text-gray-500">
                       answered {formatDate(answer.created_at)}
                     </span>
+                  </div>
+                </div>
+
+                {/* Comments Section */}
+                {showComments[answer.answer_id] && (
+                  <div className="mt-4 pt-4 border-t space-y-3">
+                    {answerComments[answer.answer_id]?.map(comment => (
+                      <div key={comment.comment_id} className="flex gap-2 text-sm">
+                        <Link href={`/profile/${comment.user?.username}`} className="flex-shrink-0">
+                          <Avatar className="h-6 w-6">
+                            <AvatarImage src={comment.user?.avatar_url} />
+                            <AvatarFallback className="text-xs">{comment.user?.username?.[0]?.toUpperCase()}</AvatarFallback>
+                          </Avatar>
+                        </Link>
+                        <div className="flex-1">
+                          <span className="font-medium text-purple-600">{comment.user?.username}</span>
+                          {' '}
+                          <span className="text-gray-700">{comment.content}</span>
+                          <span className="text-gray-400 text-xs ml-2">{formatDate(comment.created_at)}</span>
+                        </div>
+                      </div>
+                    ))}
+                    
+                    {user && (
+                      <div className="flex gap-2">
+                        <input
+                          type="text"
+                          value={newComment[answer.answer_id] || ''}
+                          onChange={(e) => setNewComment(prev => ({ ...prev, [answer.answer_id]: e.target.value }))}
+                          placeholder="Add a comment..."
+                          className="flex-1 text-sm px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500"
+                          onKeyDown={(e) => e.key === 'Enter' && submitComment(answer.answer_id)}
+                        />
+                        <Button
+                          size="sm"
+                          onClick={() => submitComment(answer.answer_id)}
+                        >
+                          <Send className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -215,7 +397,12 @@ export function QuestionPageClient({
                 disabled={isSubmitting || newAnswer.trim().length < 30}
                 data-testid="submit-answer-btn"
               >
-                {isSubmitting ? 'Submitting...' : 'Post Your Answer'}
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Submitting...
+                  </>
+                ) : 'Post Your Answer'}
               </Button>
             </div>
           </form>
