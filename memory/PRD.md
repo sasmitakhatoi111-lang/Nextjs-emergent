@@ -269,6 +269,30 @@ Rebuild the WeboAsk Q&A platform from React.js to Next.js 14 with App Router for
     - Flash prevention with inline script
     - Meta theme-color updates for mobile browsers
 
+### Phase 10 - Strong Q&A Answer Experience ✅ (March 21, 2026)
+35. **Accepted Answer Feature**
+    - `/api/answers/[answerId]/accept` - Toggle accept/unaccept endpoint
+    - Only question author can accept answers (403 for others)
+    - Only one accepted answer per question (auto-unaccepts previous)
+    - Toggle behavior: click again to unaccept
+    - Reputation awards: +15 to answerer, +2 to question author
+    - Duplicate prevention for reputation awards
+    - Notification to answer author on accept
+
+36. **Top Rated Answer Sorting**
+    - Sort by: Top (likes + recency tiebreaker), Newest, Oldest
+    - Accepted answer always appears first regardless of sort
+    - "Top Voted" badge on highest-rated non-accepted answer
+    - Vote count prominently displayed
+
+37. **Answer UI/UX Enhancements**
+    - Green "Accepted Answer" badge with checkmark icon
+    - Amber "Top Voted" badge with trophy icon
+    - Accept button only visible to question owner
+    - Loading state during accept action
+    - Clean card layout with proper dark mode support
+    - Mobile-responsive vote/accept column
+
 ## API Routes Implemented
 - `/api/auth/login` - User login
 - `/api/auth/signup` - User registration
