@@ -181,6 +181,33 @@ Rebuild the WeboAsk Q&A platform from React.js to Next.js 14 with App Router for
     - `AvatarCropModal` - Image crop with zoom/rotate for avatars
     - Progress indicators and topic selection
 
+### Phase 6 - P4 Features Complete ✅ (March 21, 2026)
+25. **Question Drafts (Auto-save)**
+    - `/api/drafts` - CRUD API for drafts
+    - `/drafts` - User's drafts listing page
+    - `useDraft` hook with 3-second debounce auto-save
+    - Draft status indicator in Ask page
+    - Load draft from URL (`/ask?draft=<id>`)
+    - Delete draft after successful submission
+
+26. **Share Functionality**
+    - `ShareButton` component with dropdown
+    - Twitter/X, Facebook, LinkedIn sharing
+    - Email share with subject and body
+    - Copy link to clipboard
+    - Native Web Share API support (mobile)
+
+27. **Advanced Search with Filters**
+    - `/api/search/advanced` - Full-text search API
+    - `/search` - Search page with filters panel
+    - Type filter (all, questions, users)
+    - Topic filter dropdown
+    - Sort options (relevance, newest, oldest, votes, answers)
+    - Has Accepted Answer filter
+    - Date range filters (from/to)
+    - Pagination support
+    - MongoDB text index for efficient search
+
 ## API Routes Implemented
 - `/api/auth/login` - User login
 - `/api/auth/signup` - User registration
@@ -213,16 +240,14 @@ Rebuild the WeboAsk Q&A platform from React.js to Next.js 14 with App Router for
 - `/api/reports` - Reports CRUD
 - `/api/reports/[reportId]` - Report management
 - `/api/admin/analytics` - Analytics data
+- `/api/drafts` - Question drafts CRUD
+- `/api/search/advanced` - Advanced search with filters
 
 ## Prioritized Backlog
 
-### P4 - Enhancements (Next Session)
-- [ ] Question drafts (auto-save)
-- [ ] Share functionality (social sharing)
-- [ ] Advanced search with filters
+### P5 - Future Enhancements
 - [ ] Full WebSocket implementation (replace polling)
-
-### P5 - Future/Nice to Have
+- [ ] Personalized feed algorithm
 - [ ] Content export
 - [ ] Dark mode
 - [ ] Mobile app (React Native)
