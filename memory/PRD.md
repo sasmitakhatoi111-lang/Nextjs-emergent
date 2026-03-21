@@ -103,6 +103,37 @@ Rebuild the WeboAsk Q&A platform from React.js to Next.js 14 with App Router for
     - Settings-aware notifications (respects user preferences)
     - Branded email design with WeboAsk styling
 
+### Phase 4 - P3 Features Complete ✅ (March 21, 2026)
+14. **Image Uploads (Cloudinary)**
+    - `/api/cloudinary/signature` - Signed upload endpoint
+    - `ImageUploadButton` component integrated into Rich Text Editor
+    - Supports folders: uploads, questions, answers, avatars
+    - Max 10MB file size, JPEG/PNG/GIF/WebP formats
+    - Progress indicator during upload
+    - CDN-optimized image delivery
+
+15. **@Mentions in Rich Text Editor**
+    - TipTap Mention extension with custom suggestion
+    - `/api/users/search` - User search API for autocomplete
+    - `MentionList` dropdown component with avatars
+    - Mentions render as clickable profile links
+    - Keyboard navigation support (arrow keys, enter)
+
+16. **Real-time Notifications**
+    - `RealtimeProvider` context with polling (30s interval)
+    - Unread notification badge in header
+    - Auto-refresh on tab visibility change
+    - Mark as read (individual and bulk)
+    - Background polling when user is authenticated
+
+17. **Production Topics (20 Categories)**
+    - Technology, Career & Jobs, Travel, Relationships, Philosophy
+    - Science, Entertainment, Sports, Education, News & Politics
+    - Home & Garden, Business & Finance, Money & Investing
+    - Food & Cooking, Arts & Culture, Health & Fitness
+    - Digital Marketing, AI Tools, General Discussion, Personal Development
+    - First 6 topics marked as Featured
+
 ## API Routes Implemented
 - `/api/auth/login` - User login
 - `/api/auth/signup` - User registration
@@ -126,28 +157,27 @@ Rebuild the WeboAsk Q&A platform from React.js to Next.js 14 with App Router for
 - `/api/admin/users` - User management (admin only)
 - `/api/admin/topics` - Topic management (admin only)
 - `/api/achievements` - Achievements list and checking
+- `/api/cloudinary/signature` - Cloudinary signed upload
+- `/api/users/search` - User search for @mentions
 
 ## Prioritized Backlog
 
-### P3 - Upcoming (Next Session)
-- [ ] WebSocket real-time updates (Socket.io)
-- [ ] Image uploads (Cloudinary integration)
-- [ ] @mentions functionality in Rich Text Editor
-
-### P4 - Nice to Have
+### P4 - Future/Nice to Have
 - [ ] Question drafts
 - [ ] Share functionality
 - [ ] Advanced search with filters
 - [ ] User blocking
 - [ ] Content reporting/flagging
+- [ ] Full WebSocket implementation (currently using polling)
 
 ## Tech Stack
 - **Framework**: Next.js 14.2.35 (App Router)
 - **Database**: MongoDB 7.x
 - **Auth**: Jose (JWT), Emergent OAuth
 - **UI**: Tailwind CSS, Radix UI, Lucide Icons, TipTap Rich Text Editor
-- **State**: React Context (AuthProvider)
+- **State**: React Context (AuthProvider, RealtimeProvider)
 - **Email**: Resend
+- **Image Storage**: Cloudinary
 
 ## Environment Configuration
 ```
