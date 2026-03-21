@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, memo } from 'react';
+import { useState, memo, useCallback } from 'react';
 import Link from 'next/link';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
-import { ThumbsUp, MessageSquare, Eye, Share2 } from 'lucide-react';
+import { ThumbsUp, ThumbsDown, MessageSquare, Eye } from 'lucide-react';
 import { formatDate, stripHtml, truncateText } from '@/lib/utils';
 import { ShareButton } from '@/components/ShareButton';
+import { useAuth } from '@/components/providers/AuthProvider';
+import toast from 'react-hot-toast';
 
 interface FeedItem {
   question_id: string;
@@ -17,6 +19,8 @@ interface FeedItem {
   tags?: string[];
   view_count: number;
   like_count: number;
+  upvote_count?: number;
+  downvote_count?: number;
   answer_count: number;
   has_accepted_answer?: boolean;
   created_at: string;
@@ -31,8 +35,16 @@ interface FeedCardProps {
   item: FeedItem;
 }
 
+type VoteType = 'up' | 'down' | null;
+
 export const FeedCard = memo(function FeedCard({ item }: FeedCardProps) {
+  const { user } = useAuth();
   const [isExpanded, setIsExpanded] = useState(false);
+  const [userVote, setUserVote] = useState<VoteType>(null);
+  const [voteScore, setVoteScore] = useState(
+    (item.upvote_count ?? item.like_count ?? 0) - (item.downvote_count ?? 0)
+  );
+  const [isVoting, setIsVoting] = useState(false);
 
   const author = item.author;
   const authorName = author?.username || 'Anonymous';
@@ -40,6 +52,46 @@ export const FeedCard = memo(function FeedCard({ item }: FeedCardProps) {
   const plainContent = stripHtml(item.content);
   const shortContent = truncateText(plainContent, 150);
   const needsExpansion = plainContent.length > 150;
+
+  const handleVote = useCallback(async (voteType: 'up' | 'down', e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (!user) {
+      toast.error('Please login to vote');
+      return;
+    }
+
+    if (isVoting) return;
+
+    setIsVoting(true);
+
+    try {
+      const res = await fetch('/api/votes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          target_type: 'question',
+          target_id: item.question_id,
+          vote_type: voteType
+        }),
+        credentials: 'include'
+      });
+
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.error || 'Failed to vote');
+      }
+
+      const data = await res.json();
+      setUserVote(data.user_vote);
+      setVoteScore(data.score);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to vote');
+    } finally {
+      setIsVoting(false);
+    }
+  }, [user, isVoting, item.question_id]);
 
   return (
     <article 
@@ -141,11 +193,47 @@ export const FeedCard = memo(function FeedCard({ item }: FeedCardProps) {
 
         {/* Action Row */}
         <div className="flex items-center gap-1 pt-4 mt-4 border-t border-gray-100 dark:border-gray-800">
-          {/* Like */}
-          <div className="flex items-center gap-1.5 px-3 py-2 text-gray-600 dark:text-gray-400 rounded-lg">
-            <ThumbsUp className="w-4 h-4" />
-            <span className="text-sm font-medium">{item.like_count || 0}</span>
-          </div>
+          {/* Upvote */}
+          <button
+            onClick={(e) => handleVote('up', e)}
+            disabled={isVoting}
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-lg transition-all ${
+              userVote === 'up'
+                ? 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400'
+                : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-green-600 dark:hover:text-green-400'
+            }`}
+            data-testid={`upvote-question-${item.question_id}`}
+          >
+            <ThumbsUp className={`w-4 h-4 ${userVote === 'up' ? 'fill-current' : ''}`} />
+          </button>
+
+          {/* Vote Score */}
+          <span 
+            className={`font-medium text-sm min-w-[24px] text-center ${
+              voteScore > 0 
+                ? 'text-green-600 dark:text-green-400' 
+                : voteScore < 0 
+                  ? 'text-red-500 dark:text-red-400' 
+                  : 'text-gray-500 dark:text-gray-400'
+            }`}
+            data-testid={`vote-score-${item.question_id}`}
+          >
+            {voteScore}
+          </span>
+
+          {/* Downvote */}
+          <button
+            onClick={(e) => handleVote('down', e)}
+            disabled={isVoting}
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-lg transition-all ${
+              userVote === 'down'
+                ? 'bg-red-100 dark:bg-red-900/30 text-red-500 dark:text-red-400'
+                : 'text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-red-500 dark:hover:text-red-400'
+            }`}
+            data-testid={`downvote-question-${item.question_id}`}
+          >
+            <ThumbsDown className={`w-4 h-4 ${userVote === 'down' ? 'fill-current' : ''}`} />
+          </button>
 
           {/* Answers */}
           {item.answer_count > 0 && (

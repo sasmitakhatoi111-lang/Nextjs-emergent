@@ -13,6 +13,7 @@ import { formatDate } from '@/lib/utils';
 import { 
   CheckCircle, 
   ThumbsUp, 
+  ThumbsDown,
   MessageSquare, 
   Send, 
   Loader2, 
@@ -25,6 +26,8 @@ interface Answer {
   answer_id: string;
   content: string;
   like_count: number;
+  upvote_count?: number;
+  downvote_count?: number;
   is_accepted: boolean;
   created_at: string;
   user?: {
@@ -47,6 +50,14 @@ interface Comment {
 }
 
 type SortOption = 'top' | 'newest' | 'oldest';
+type VoteType = 'up' | 'down' | null;
+
+interface VoteState {
+  user_vote: VoteType;
+  upvotes: number;
+  downvotes: number;
+  score: number;
+}
 
 interface Props {
   questionId: string;
@@ -68,7 +79,8 @@ export function QuestionPageClient({
   const [answerComments, setAnswerComments] = useState<Record<string, Comment[]>>({});
   const [showComments, setShowComments] = useState<Record<string, boolean>>({});
   const [newComment, setNewComment] = useState<Record<string, string>>({});
-  const [answerLikes, setAnswerLikes] = useState<Record<string, boolean>>({});
+  const [answerVotes, setAnswerVotes] = useState<Record<string, VoteState>>({});
+  const [votingInProgress, setVotingInProgress] = useState<Record<string, boolean>>({});
 
   const isQuestionOwner = user?.user_id === questionUserId;
 
@@ -115,26 +127,44 @@ export function QuestionPageClient({
     return null;
   }, [answers]);
 
-  // Fetch initial like status for answers
+  // Fetch initial vote status for answers
   useEffect(() => {
-    if (user && answers.length > 0) {
+    if (answers.length > 0) {
       answers.forEach(answer => {
-        checkLikeStatus(answer.answer_id);
+        checkVoteStatus(answer.answer_id, answer);
       });
     }
   }, [user, answers.length]);
 
-  const checkLikeStatus = async (answerId: string) => {
+  const checkVoteStatus = async (answerId: string, answer: Answer) => {
     try {
-      const res = await fetch(`/api/likes?type=answer&target_id=${answerId}`, {
+      const res = await fetch(`/api/votes?type=answer&target_id=${answerId}`, {
         credentials: 'include'
       });
       if (res.ok) {
         const data = await res.json();
-        setAnswerLikes(prev => ({ ...prev, [answerId]: data.liked }));
+        setAnswerVotes(prev => ({ 
+          ...prev, 
+          [answerId]: {
+            user_vote: data.user_vote,
+            upvotes: data.upvotes ?? answer.upvote_count ?? answer.like_count ?? 0,
+            downvotes: data.downvotes ?? answer.downvote_count ?? 0,
+            score: data.score ?? (data.upvotes - data.downvotes)
+          }
+        }));
       }
     } catch (error) {
-      console.error('Failed to check like status:', error);
+      console.error('Failed to check vote status:', error);
+      // Fallback to answer data
+      setAnswerVotes(prev => ({ 
+        ...prev, 
+        [answerId]: {
+          user_vote: null,
+          upvotes: answer.upvote_count ?? answer.like_count ?? 0,
+          downvotes: answer.downvote_count ?? 0,
+          score: (answer.upvote_count ?? answer.like_count ?? 0) - (answer.downvote_count ?? 0)
+        }
+      }));
     }
   };
 
@@ -218,29 +248,59 @@ export function QuestionPageClient({
     }
   };
 
-  const handleLikeAnswer = async (answerId: string) => {
+  const handleVoteAnswer = async (answerId: string, voteType: 'up' | 'down') => {
     if (!user) {
       toast.error('Please login to vote');
       return;
     }
 
+    if (votingInProgress[answerId]) return;
+
+    setVotingInProgress(prev => ({ ...prev, [answerId]: true }));
+
     try {
-      const res = await fetch('/api/likes', {
+      const res = await fetch('/api/votes', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ target_type: 'answer', target_id: answerId }),
+        body: JSON.stringify({ 
+          target_type: 'answer', 
+          target_id: answerId,
+          vote_type: voteType
+        }),
         credentials: 'include'
       });
 
-      if (!res.ok) throw new Error('Failed to vote');
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.error || 'Failed to vote');
+      }
 
       const data = await res.json();
-      setAnswerLikes(prev => ({ ...prev, [answerId]: data.liked }));
+      setAnswerVotes(prev => ({ 
+        ...prev, 
+        [answerId]: {
+          user_vote: data.user_vote,
+          upvotes: data.upvotes,
+          downvotes: data.downvotes,
+          score: data.score
+        }
+      }));
+      
+      // Update answers for sorting purposes
       setAnswers(answers.map(a => 
-        a.answer_id === answerId ? { ...a, like_count: data.like_count } : a
+        a.answer_id === answerId 
+          ? { 
+              ...a, 
+              like_count: data.upvotes,
+              upvote_count: data.upvotes,
+              downvote_count: data.downvotes
+            } 
+          : a
       ));
     } catch (error) {
-      toast.error('Failed to vote');
+      toast.error(error instanceof Error ? error.message : 'Failed to vote');
+    } finally {
+      setVotingInProgress(prev => ({ ...prev, [answerId]: false }));
     }
   };
 
@@ -372,28 +432,46 @@ export function QuestionPageClient({
               <div className="flex gap-3 sm:gap-4">
                 {/* Vote/Accept Column */}
                 <div className="flex flex-col items-center gap-1 sm:gap-2 w-12 sm:w-14 flex-shrink-0">
-                  {/* Vote Button */}
+                  {/* Upvote Button */}
                   <button
-                    onClick={() => handleLikeAnswer(answer.answer_id)}
+                    onClick={() => handleVoteAnswer(answer.answer_id, 'up')}
+                    disabled={votingInProgress[answer.answer_id]}
                     className={`p-2 rounded-full transition-all active:scale-95 ${
-                      answerLikes[answer.answer_id] 
-                        ? 'bg-purple-100 dark:bg-purple-900/50 text-purple-600 dark:text-purple-400' 
-                        : 'hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 dark:text-gray-500'
+                      answerVotes[answer.answer_id]?.user_vote === 'up'
+                        ? 'bg-green-100 dark:bg-green-900/50 text-green-600 dark:text-green-400' 
+                        : 'hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 dark:text-gray-500 hover:text-green-600 dark:hover:text-green-400'
                     }`}
-                    title={answerLikes[answer.answer_id] ? 'Remove upvote' : 'Upvote this answer'}
-                    data-testid={`vote-answer-${answer.answer_id}`}
+                    title={answerVotes[answer.answer_id]?.user_vote === 'up' ? 'Remove upvote' : 'Upvote this answer'}
+                    data-testid={`upvote-answer-${answer.answer_id}`}
                   >
-                    <ThumbsUp className={`h-5 w-5 ${answerLikes[answer.answer_id] ? 'fill-current' : ''}`} />
+                    <ThumbsUp className={`h-5 w-5 ${answerVotes[answer.answer_id]?.user_vote === 'up' ? 'fill-current' : ''}`} />
                   </button>
                   
-                  {/* Vote Count */}
+                  {/* Vote Score */}
                   <span className={`font-semibold text-base ${
-                    answer.like_count > 0 
-                      ? 'text-gray-900 dark:text-white' 
-                      : 'text-gray-400 dark:text-gray-500'
-                  }`}>
-                    {answer.like_count}
+                    (answerVotes[answer.answer_id]?.score ?? answer.like_count ?? 0) > 0 
+                      ? 'text-green-600 dark:text-green-400' 
+                      : (answerVotes[answer.answer_id]?.score ?? answer.like_count ?? 0) < 0
+                        ? 'text-red-500 dark:text-red-400'
+                        : 'text-gray-400 dark:text-gray-500'
+                  }`} data-testid={`vote-score-${answer.answer_id}`}>
+                    {answerVotes[answer.answer_id]?.score ?? answer.like_count ?? 0}
                   </span>
+
+                  {/* Downvote Button */}
+                  <button
+                    onClick={() => handleVoteAnswer(answer.answer_id, 'down')}
+                    disabled={votingInProgress[answer.answer_id]}
+                    className={`p-2 rounded-full transition-all active:scale-95 ${
+                      answerVotes[answer.answer_id]?.user_vote === 'down'
+                        ? 'bg-red-100 dark:bg-red-900/50 text-red-500 dark:text-red-400' 
+                        : 'hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-400 dark:text-gray-500 hover:text-red-500 dark:hover:text-red-400'
+                    }`}
+                    title={answerVotes[answer.answer_id]?.user_vote === 'down' ? 'Remove downvote' : 'Downvote this answer'}
+                    data-testid={`downvote-answer-${answer.answer_id}`}
+                  >
+                    <ThumbsDown className={`h-5 w-5 ${answerVotes[answer.answer_id]?.user_vote === 'down' ? 'fill-current' : ''}`} />
+                  </button>
 
                   {/* Accept Button/Status */}
                   {isQuestionOwner ? (

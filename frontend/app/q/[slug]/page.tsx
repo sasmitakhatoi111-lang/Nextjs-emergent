@@ -8,13 +8,13 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { 
   Eye, 
-  ThumbsUp, 
   MessageSquare, 
   Bookmark,
   ChevronRight,
   Home
 } from 'lucide-react';
 import { QuestionPageClient } from './QuestionPageClient';
+import { QuestionVoteButton } from '@/components/questions/QuestionVoteButton';
 import { ShareButton } from '@/components/ShareButton';
 
 interface Props {
@@ -306,26 +306,31 @@ export default async function QuestionPage({ params }: Props) {
           {/* Main Content */}
           <div className="lg:col-span-2 space-y-6">
             {/* Question Card */}
-            <article className="bg-white rounded-xl border p-6" data-testid="question-detail">
+            <article className="bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 p-6" data-testid="question-detail">
               <header className="mb-6">
-                <h1 className="text-2xl md:text-3xl font-bold mb-4" data-testid="question-title">
+                <h1 className="text-2xl md:text-3xl font-bold mb-4 dark:text-white" data-testid="question-title">
                   {question.title}
                 </h1>
                 
-                <div className="flex flex-wrap gap-4 text-sm text-gray-600 mb-4">
+                <div className="flex flex-wrap gap-4 text-sm text-gray-600 dark:text-gray-400 mb-4">
                   <span className="flex items-center gap-1">
                     <Eye className="h-4 w-4" />
                     {question.view_count} views
-                  </span>
-                  <span className="flex items-center gap-1">
-                    <ThumbsUp className="h-4 w-4" />
-                    {question.like_count} likes
                   </span>
                   <span className="flex items-center gap-1">
                     <MessageSquare className="h-4 w-4" />
                     {answers.length} answers
                   </span>
                   <span>Asked {formatDate(question.created_at)}</span>
+                </div>
+
+                {/* Vote Buttons */}
+                <div className="mb-4">
+                  <QuestionVoteButton 
+                    questionId={question.question_id}
+                    initialUpvotes={question.like_count}
+                    initialDownvotes={0}
+                  />
                 </div>
 
                 <div className="flex flex-wrap gap-2">
@@ -351,19 +356,19 @@ export default async function QuestionPage({ params }: Props) {
 
               {/* Author Info */}
               {question.user && (
-                <footer className="flex items-center justify-between pt-6 border-t">
+                <footer className="flex items-center justify-between pt-6 border-t border-gray-200 dark:border-gray-700">
                   <Link 
                     href={`/u/${question.user.username}`}
                     className="flex items-center gap-3 hover:opacity-80 transition-opacity"
                   >
                     <Avatar className="h-12 w-12">
                       <AvatarImage src={question.user.avatar_url} />
-                      <AvatarFallback>{question.user.username?.[0]?.toUpperCase()}</AvatarFallback>
+                      <AvatarFallback className="bg-gradient-to-br from-purple-500 to-pink-500 text-white">{question.user.username?.[0]?.toUpperCase()}</AvatarFallback>
                     </Avatar>
                     <div>
-                      <p className="font-medium">{question.user.full_name || question.user.username}</p>
-                      <p className="text-sm text-gray-600">
-                        @{question.user.username} · <span className="text-purple-600 font-medium">{question.user.reputation} rep</span>
+                      <p className="font-medium dark:text-white">{question.user.full_name || question.user.username}</p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                        @{question.user.username} · <span className="text-purple-600 dark:text-purple-400 font-medium">{question.user.reputation} rep</span>
                       </p>
                     </div>
                   </Link>
